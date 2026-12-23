@@ -1,0 +1,29 @@
+# End-to-end test with Maestro: taps through the real app on a simulator/phone.
+# Run: npm run e2e   (needs Maestro installed and the app running in a dev build)
+appId: com.voyago.mobile
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    id: "login-phone"
+- inputText: "01712345678"
+- tapOn:
+    id: "login-submit"
+- assertVisible: "Enter the code"
+- tapOn:
+    id: "otp-code"
+- inputText: "123456"
+# First login: create a PIN (1111) twice
+- assertVisible: "Create a PIN"
+- tapOn: "1"
+- tapOn: "1"
+- tapOn: "1"
+- tapOn: "1"
+- tapOn: "1"
+- tapOn: "1"
+- tapOn: "1"
+- tapOn: "1"
+- assertVisible: "Where to next?"
+- tapOn:
+    id: "search-flights"
+- assertVisible: ".*flights.*"

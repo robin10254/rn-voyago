@@ -1,0 +1,96 @@
+{
+  "expo": {
+    "name": "Voyago",
+    "slug": "rn-voyago",
+    "version": "1.0.0",
+    "scheme": "voyago",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.voyago.mobile",
+      "infoPlist": {
+        "NSFaceIDUsageDescription": "Voyago uses Face ID to unlock your wallet and confirm payments.",
+        "NSCameraUsageDescription": "Voyago uses the camera to scan QR codes for payments.",
+        "NSLocationWhenInUseUsageDescription": "Voyago uses your location to show hotels near you.",
+        "NSCalendarsUsageDescription": "Voyago adds your trips to your calendar.",
+        "NSCalendarsWriteOnlyAccessUsageDescription": "Voyago adds your trips to your calendar."
+      }
+    },
+    "android": {
+      "package": "com.voyago.mobile",
+      "adaptiveIcon": {
+        "backgroundColor": "#1882FF",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.READ_CALENDAR",
+        "android.permission.WRITE_CALENDAR",
+        "android.permission.USE_BIOMETRIC",
+        "android.permission.USE_FINGERPRINT",
+        "android.permission.POST_NOTIFICATIONS"
+      ],
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro",
+      "output": "single"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#1882FF",
+          "dark": { "backgroundColor": "#0B1220" }
+        }
+      ],
+      "expo-font",
+      "expo-secure-store",
+      "expo-image",
+      "expo-sharing",
+      "expo-localization",
+      "expo-web-browser",
+      "@react-native-community/datetimepicker",
+      [
+        "expo-local-authentication",
+        { "faceIDPermission": "Voyago uses Face ID to unlock your wallet and confirm payments." }
+      ],
+      [
+        "expo-camera",
+        { "cameraPermission": "Voyago uses the camera to scan QR codes for payments." }
+      ],
+      [
+        "expo-location",
+        { "locationWhenInUsePermission": "Voyago uses your location to show hotels near you." }
+      ],
+      [
+        "expo-calendar",
+        { "calendarPermission": "Voyago adds your trips to your calendar." }
+      ],
+      [
+        "expo-notifications",
+        { "color": "#1882FF" }
+      ],
+      "@sentry/react-native"
+    ],
+    "experiments": {
+      "typedRoutes": false
+    },
+    "extra": {
+      "eas": {
+        "projectId": ""
+      }
+    }
+  }
+}

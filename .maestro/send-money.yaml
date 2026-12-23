@@ -1,0 +1,18 @@
+# Send money with PIN confirmation. Assumes you are logged in with PIN 1111.
+appId: com.voyago.mobile
+---
+- launchApp
+- tapOn: "Wallet"
+- tapOn: "Send"
+- tapOn: "Receiver phone"
+- inputText: "01811111111"
+- tapOn: "Amount (tk)"
+- inputText: "100"
+- tapOn:
+    id: "send-submit"
+- assertVisible: "Confirm with PIN"
+- tapOn: "1"
+- tapOn: "1"
+- tapOn: "1"
+- tapOn: "1"
+- assertVisible: "Money sent"
