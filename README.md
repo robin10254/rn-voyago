@@ -111,3 +111,12 @@ Wallet data persist hoy na (taka-r data disk e rakha hoy na, ar fresh hote hobe)
 - Real payment gateway SDK ar server-side IPN: mock e `features/payments/gateway.ts` simulate kore.
 - PIN server-side verify: ekhane device e salted SHA-256 hash.
 - Remote push er jonno `eas init` kore `extra.eas.projectId` set korte hobe.
+
+## Git flow (roj er kaj)
+
+```bash
+git status                     # ki change hoyeche
+git add .                      # stage
+git commit -m "docs: ..."      # snapshot (feat/fix/docs/refactor/test/chore)
+git push                       # GitHub e pathao
+```
