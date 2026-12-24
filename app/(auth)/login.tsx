@@ -3,7 +3,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { Controller, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { Keyboard, Pressable, StyleSheet, View } from 'react-native';
+import { Keyboard, Platform, Pressable, StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { AppText } from '@/components/AppText';
@@ -38,8 +38,9 @@ export default function Login() {
 
   return (
     <Screen keyboard edges={['top', 'bottom']}>
-      {/* Tap outside the input to close the keyboard */}
-      <Pressable style={styles.flex} onPress={Keyboard.dismiss} accessible={false}>
+      {/* Tap outside the input to close the keyboard (native only: on web, a click
+          on the input bubbles up here and Keyboard.dismiss() blurs it right away) */}
+      <Pressable style={styles.flex} onPress={Platform.OS === 'web' ? undefined : Keyboard.dismiss} accessible={false}>
         <LinearGradient colors={[c.primary, c.primarySoft]} style={styles.hero}>
           <Logo />
           <AppText variant="display" style={styles.white}>
