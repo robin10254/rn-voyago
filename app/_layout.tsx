@@ -26,6 +26,7 @@ import Toast from 'react-native-toast-message';
 
 import { OfflineBanner } from '@/components/OfflineBanner';
 import { ScreenErrorBoundary } from '@/components/ScreenErrorBoundary';
+import { toastConfig } from '@/components/toastConfig';
 import { useTheme } from '@/hooks/useTheme';
 import i18n, { deviceLanguage } from '@/services/i18n';
 import { persistOptions, queryClient } from '@/services/queryClient';
@@ -80,7 +81,7 @@ function RootLayout() {
         <Stack.Screen name="+not-found" options={{ headerShown: true, title: 'Not found' }} />
       </Stack>
       <OfflineBanner />
-      <Toast />
+      <Toast config={toastConfig} />
     </ThemeProvider>
   );
 }

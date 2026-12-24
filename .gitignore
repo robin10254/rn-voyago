@@ -45,3 +45,4 @@ yarn-error.*
 # backup of the pre-refactor code
 .legacy/
 coverage/
+docs/
