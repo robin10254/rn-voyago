@@ -24,6 +24,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
 
+import { ConfirmHost } from '@/components/ConfirmHost';
 import { OfflineBanner } from '@/components/OfflineBanner';
 import { ScreenErrorBoundary } from '@/components/ScreenErrorBoundary';
 import { toastConfig } from '@/components/toastConfig';
@@ -80,6 +81,7 @@ function RootLayout() {
         <Stack.Screen name="(app)" />
         <Stack.Screen name="+not-found" options={{ headerShown: true, title: 'Not found' }} />
       </Stack>
+      <ConfirmHost />
       <OfflineBanner />
       <Toast config={toastConfig} />
     </ThemeProvider>

@@ -48,6 +48,7 @@ export default function BookingDetails() {
     const ok = await confirm({
       title: t('bookings.cancelTitle'),
       message: t('bookings.cancelBody'),
+      icon: 'close-circle-outline',
       confirmText: t('common.yes'),
       cancelText: t('common.no'),
       destructive: true,

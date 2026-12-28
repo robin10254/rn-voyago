@@ -70,6 +70,8 @@ export default function Profile() {
   const confirmLogout = async () => {
     const ok = await confirm({
       title: t('profile.logoutConfirm'),
+      message: t('profile.logoutBody'),
+      icon: 'log-out-outline',
       confirmText: t('profile.logout'),
       cancelText: t('common.cancel'),
       destructive: true,
