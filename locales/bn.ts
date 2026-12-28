@@ -227,6 +227,13 @@ export const bn: Translation = {
     developer: 'ডেভেলপার',
     resetMock: 'ডেমো সার্ভারের ডেটা রিসেট',
     expireToken: 'অ্যাক্সেস টোকেন এক্সপায়ার (401 রিফ্রেশ টেস্ট)',
+    preferences: 'পছন্দসমূহ',
+    auto: 'অটো',
+    alerts: 'নোটিফিকেশন',
+    biometricHint: 'অ্যাপ খুলুন ও পেমেন্ট অনুমোদন করুন',
+    pinHint: 'Face ID না থাকলে এটি লাগবে',
+    notificationsHint: 'ট্রিপ আপডেট ও পেমেন্ট রসিদ',
+    supportHint: '২৪/৭ আমাদের সাথে কথা বলুন',
   },
   status: {
     pending: 'অপেক্ষমাণ',
