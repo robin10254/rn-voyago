@@ -234,6 +234,13 @@ export const en = {
     developer: 'Developer',
     resetMock: 'Reset demo server data',
     expireToken: 'Expire access token (test 401 refresh)',
+    preferences: 'Preferences',
+    auto: 'Auto',
+    alerts: 'Notifications',
+    biometricHint: 'Unlock the app and approve payments',
+    pinHint: 'Used when Face ID is not available',
+    notificationsHint: 'Trip updates and payment receipts',
+    supportHint: 'Talk to us 24/7',
   },
   status: {
     pending: 'Pending',

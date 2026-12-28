@@ -1,13 +1,13 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useQueryClient } from '@tanstack/react-query';
 import Constants from 'expo-constants';
+import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Alert, Linking, Pressable, StyleSheet, Switch, View } from 'react-native';
+import { Alert, Linking, Platform, Pressable, StyleSheet, Switch, View } from 'react-native';
 import Toast from 'react-native-toast-message';
 
 import { AppText } from '@/components/AppText';
-import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { Screen } from '@/components/Screen';
 import { Segmented } from '@/components/Segmented';
@@ -21,10 +21,14 @@ import { tokenStorage } from '@/services/secureStorage';
 import { useAuth } from '@/store/auth';
 import { useSettings, type Language, type ThemeMode } from '@/store/settings';
 
-/** "/profile": theme, language, security, notifications, logout. */
+/**
+ * "/profile": theme, language, security, notifications, logout.
+ * Layout: gradient header, then grouped settings rows (icon tile + label + hint + control),
+ * the pattern iOS Settings and Android use, so it feels familiar on both.
+ */
 export default function Profile() {
   const { t } = useTranslation();
-  const { c } = useTheme();
+  const { c, radius, scheme } = useTheme();
   const qc = useQueryClient();
   const authorize = useAuthorize();
   const user = useAuth((s) => s.user);
@@ -65,65 +69,112 @@ export default function Profile() {
       { text: t('profile.logout'), style: 'destructive', onPress: () => void logout() },
     ]);
 
+  const initials = (user?.name ?? '?')
+    .split(' ')
+    .map((w) => w[0])
+    .slice(0, 2)
+    .join('')
+    .toUpperCase();
+
   return (
     <Screen scroll edges={[]}>
-      <Card style={styles.userRow}>
-        <View style={[styles.avatar, { backgroundColor: c.primarySoft }]}>
-          <Ionicons name="person" size={28} color={c.primary} />
+      {/* Header */}
+      <LinearGradient
+        // Fixed brand blues: white text stays readable in dark mode too (c.primary is light blue there)
+        colors={scheme === 'dark' ? ['#1A4FB0', '#2E6BD6'] : [c.primary, '#5B8DEF']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.header, { borderRadius: radius.lg + 8 }]}>
+        <View style={styles.avatar}>
+          <AppText variant="heading" style={styles.white}>
+            {initials}
+          </AppText>
         </View>
-        <View>
-          <AppText variant="heading">{user?.name}</AppText>
-          <AppText tone="muted">{user?.phone}</AppText>
+        <View style={styles.flex}>
+          <AppText variant="heading" style={styles.white} numberOfLines={1}>
+            {user?.name}
+          </AppText>
+          <View style={styles.phoneRow}>
+            <Ionicons name="call-outline" size={14} color="rgba(255,255,255,0.85)" />
+            <AppText variant="caption" style={styles.whiteSoft}>
+              {user?.phone}
+            </AppText>
+          </View>
         </View>
-      </Card>
+      </LinearGradient>
 
-      <Section title={t('profile.appearance')}>
-        <Segmented<ThemeMode>
-          value={themeMode}
-          onChange={setThemeMode}
-          options={[
-            { value: 'system', label: t('profile.system') },
-            { value: 'light', label: t('profile.light') },
-            { value: 'dark', label: t('profile.dark') },
-          ]}
-        />
-      </Section>
-
-      <Section title={t('profile.language')}>
-        <Segmented<Language | 'device'>
-          value={language ?? 'device'}
-          onChange={(v) => setLanguage(v === 'device' ? null : v)}
-          options={[
-            { value: 'device', label: t('profile.deviceLanguage') },
-            { value: 'en', label: 'English' },
-            { value: 'bn', label: 'বাংলা' },
-          ]}
-        />
+      <Section title={t('profile.preferences')}>
+        <View style={styles.block}>
+          <RowLabel icon="color-palette" color={c.primary} label={t('profile.appearance')} />
+          <Segmented<ThemeMode>
+            value={themeMode}
+            onChange={setThemeMode}
+            options={[
+              { value: 'system', label: t('profile.system'), icon: 'phone-portrait-outline' },
+              { value: 'light', label: t('profile.light'), icon: 'sunny-outline' },
+              { value: 'dark', label: t('profile.dark'), icon: 'moon-outline' },
+            ]}
+          />
+        </View>
+        <Divider />
+        <View style={styles.block}>
+          <RowLabel icon="language" color={c.primary} label={t('profile.language')} />
+          <Segmented<Language | 'device'>
+            value={language ?? 'device'}
+            onChange={(v) => setLanguage(v === 'device' ? null : v)}
+            options={[
+              { value: 'device', label: t('profile.auto') },
+              { value: 'en', label: 'English' },
+              { value: 'bn', label: 'বাংলা' },
+            ]}
+          />
+        </View>
       </Section>
 
       <Section title={t('profile.security')}>
-        <ToggleRow label={t('profile.biometric')} value={biometricEnabled} onChange={toggleBiometric} />
+        <ToggleRow
+          icon="finger-print"
+          color={c.success}
+          label={t('profile.biometric')}
+          hint={t('profile.biometricHint')}
+          value={biometricEnabled}
+          onChange={toggleBiometric}
+        />
+        <Divider />
         <LinkRow
           icon="keypad"
+          color={c.success}
           label={t('profile.changePin')}
+          hint={t('profile.pinHint')}
           onPress={async () => {
             if (await authorize(t('profile.changePin'))) router.push({ pathname: '/security-setup', params: { mode: 'change' } });
           }}
         />
       </Section>
 
-      <Section title={t('profile.notifications')}>
-        <ToggleRow label={t('profile.notifications')} value={notificationsEnabled} onChange={toggleNotifications} />
+      <Section title={t('profile.alerts')}>
+        <ToggleRow
+          icon="notifications"
+          color={c.warning}
+          label={t('profile.notifications')}
+          hint={t('profile.notificationsHint')}
+          value={notificationsEnabled}
+          onChange={toggleNotifications}
+        />
       </Section>
 
       <Section title={t('profile.help')}>
-        <LinkRow icon="call" label={t('profile.callSupport')} onPress={() => Linking.openURL(`tel:${config.supportPhone}`)} />
+        <LinkRow
+          icon="headset"
+          color={c.primary}
+          label={t('profile.callSupport')}
+          hint={t('profile.supportHint')}
+          onPress={() => Linking.openURL(`tel:${config.supportPhone}`)}
+        />
       </Section>
 
       {__DEV__ && (
         <Section title={t('profile.developer')}>
           <LinkRow
             icon="timer"
+            color={c.textMuted}
             label={t('profile.expireToken')}
             onPress={async () => {
               await tokenStorage.setAccessToken('expired-token');
@@ -131,8 +182,10 @@ export default function Profile() {
               Toast.show({ type: 'info', text1: 'Token expired. Open Wallet: it refreshes silently.' });
             }}
           />
+          <Divider />
           <LinkRow
             icon="trash"
+            color={c.textMuted}
             label={t('profile.resetMock')}
             onPress={async () => {
               await resetMockServer();
@@ -142,51 +195,162 @@ export default function Profile() {
         </Section>
       )}
 
-      <Button title={t('profile.logout')} variant="danger" icon="log-out" onPress={confirmLogout} />
-      <AppText variant="caption" tone="muted" center>
+      <Card style={styles.groupCard}>
+        <LinkRow icon="log-out" color={c.danger} label={t('profile.logout')} onPress={confirmLogout} danger />
+      </Card>
+
+      <AppText variant="caption" tone="muted" center style={styles.version}>
         {t('profile.version', { version: Constants.expoConfig?.version ?? '1.0.0' })}
       </AppText>
     </Screen>
   );
 }
 
+type IconName = keyof typeof Ionicons.glyphMap;
+
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <View style={styles.section}>
-      <AppText variant="label" tone="muted">
-        {title}
+      <AppText variant="caption" tone="muted" style={styles.sectionTitle} accessibilityRole="header">
+        {title.toUpperCase()}
       </AppText>
-      <Card style={styles.sectionCard}>{children}</Card>
+      <Card style={styles.groupCard}>{children}</Card>
     </View>
   );
 }
 
-function ToggleRow({ label, value, onChange }: { label: string; value: boolean; onChange: (v: boolean) => void }) {
-  const { c } = useTheme();
+/** Rounded square with a tinted background: makes each row easy to scan. */
+function IconTile({ icon, color }: { icon: IconName; color: string }) {
+  const { radius } = useTheme();
   return (
-    <View style={styles.row}>
-      <AppText style={styles.flex}>{label}</AppText>
-      <Switch value={value} onValueChange={onChange} trackColor={{ true: c.primary }} accessibilityLabel={label} />
+    <View style={[styles.tile, { backgroundColor: `${color}22`, borderRadius: radius.sm + 2 }]}>
+      <Ionicons name={icon} size={18} color={color} />
     </View>
   );
 }
 
-function LinkRow({ icon, label, onPress }: { icon: keyof typeof Ionicons.glyphMap; label: string; onPress: () => void }) {
+function RowLabel({ icon, color, label }: { icon: IconName; color: string; label: string }) {
+  return (
+    <View style={styles.labelRow}>
+      <IconTile icon={icon} color={color} />
+      <AppText variant="label">{label}</AppText>
+    </View>
+  );
+}
+
+function RowText({ label, hint, danger }: { label: string; hint?: string; danger?: boolean }) {
+  return (
+    <View style={styles.flex}>
+      <AppText variant="label" tone={danger ? 'danger' : 'default'}>
+        {label}
+      </AppText>
+      {!!hint && (
+        <AppText variant="caption" tone="muted">
+          {hint}
+        </AppText>
+      )}
+    </View>
+  );
+}
+
+function Divider() {
+  const { c } = useTheme();
+  // Starts after the icon tile, like iOS / Android settings lists
+  return <View style={[styles.divider, { backgroundColor: c.border }]} />;
+}
+
+function ToggleRow({
+  icon,
+  color,
+  label,
+  hint,
+  value,
+  onChange,
+}: {
+  icon: IconName;
+  color: string;
+  label: string;
+  hint?: string;
+  value: boolean;
+  onChange: (v: boolean) => void;
+}) {
   const { c } = useTheme();
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => [styles.row, pressed && { opacity: 0.6 }]}>
-      <Ionicons name={icon} size={20} color={c.primary} />
-      <AppText style={styles.flex}>{label}</AppText>
-      <Ionicons name="chevron-forward" size={18} color={c.textMuted} />
+    <Pressable onPress={() => onChange(!value)} accessible={false} style={styles.row}>
+      <IconTile icon={icon} color={color} />
+      <RowText label={label} hint={hint} />
+      <Switch
+        value={value}
+        onValueChange={onChange}
+        accessibilityLabel={label}
+        trackColor={{ false: c.border, true: c.primary }}
+        // Web's default thumb is teal; keep it white like iOS
+        thumbColor={Platform.OS === 'android' ? (value ? c.card : '#F4F4F5') : '#FFFFFF'}
+        ios_backgroundColor={c.border}
+        // react-native-web: the ON thumb has its own prop (default teal)
+        {...(Platform.OS === 'web' ? { activeThumbColor: '#FFFFFF' } : {})}
+      />
     </Pressable>
   );
 }
 
+function LinkRow({
+  icon,
+  color,
+  label,
+  hint,
+  onPress,
+  danger,
+}: {
+  icon: IconName;
+  color: string;
+  label: string;
+  hint?: string;
+  onPress: () => void;
+  danger?: boolean;
+}) {
+  const { c } = useTheme();
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityHint={hint}
+      style={({ pressed }) => [styles.row, pressed && { backgroundColor: c.primarySoft }]}
+    >
+      <IconTile icon={icon} color={color} />
+      <RowText label={label} hint={hint} danger={danger} />
+      {!danger && <Ionicons name="chevron-forward" size={18} color={c.textMuted} />}
+    </Pressable>
+  );
+}
+
+const TILE = 34;
+const PAD = 14;
+
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  userRow: { flexDirection: 'row', alignItems: 'center', gap: 14 },
-  avatar: { width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center' },
-  section: { gap: 6 },
-  sectionCard: { gap: 8, paddingVertical: 8 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44 },
+  white: { color: '#fff' },
+  whiteSoft: { color: 'rgba(255,255,255,0.85)' },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 18 },
+  avatar: {
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(255,255,255,0.2)',
+    borderWidth: 2,
+    borderColor: 'rgba(255,255,255,0.6)',
+  },
+  phoneRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 },
+  section: { gap: 8 },
+  sectionTitle: { letterSpacing: 0.8, marginLeft: 4 },
+  groupCard: { padding: 0, overflow: 'hidden' },
+  block: { padding: PAD, gap: 12 },
+  labelRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60, paddingHorizontal: PAD, paddingVertical: 10 },
+  tile: { width: TILE, height: TILE, alignItems: 'center', justifyContent: 'center' },
+  divider: { height: StyleSheet.hairlineWidth, marginLeft: PAD + TILE + 12 },
+  version: { marginTop: -4, marginBottom: 8 },
 });
