@@ -30,7 +30,7 @@ export function Button({ title, onPress, variant = 'primary', icon, loading, dis
   const isDisabled = disabled || loading;
 
   const bg = { primary: c.primary, secondary: c.primarySoft, ghost: 'transparent', danger: c.danger }[variant];
-  const fg = { primary: c.onPrimary, secondary: c.primary, ghost: c.primary, danger: '#fff' }[variant];
+  const fg = { primary: c.onPrimary, secondary: c.primary, ghost: c.primary, danger: c.onPrimary }[variant];
 
   return (
     <Pressable

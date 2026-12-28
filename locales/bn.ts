@@ -233,6 +233,7 @@ export const bn: Translation = {
     version: 'ভার্সন {{version}}',
     logout: 'লগ আউট',
     logoutConfirm: 'Voyago থেকে লগ আউট করবেন?',
+    logoutBody: 'আবার লগ ইন করতে ফোন নম্বর ও কোড লাগবে।',
     developer: 'ডেভেলপার',
     resetMock: 'ডেমো সার্ভারের ডেটা রিসেট',
     expireToken: 'অ্যাক্সেস টোকেন এক্সপায়ার (401 রিফ্রেশ টেস্ট)',
