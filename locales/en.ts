@@ -233,6 +233,7 @@ export const en = {
     version: 'Version {{version}}',
     logout: 'Log out',
     logoutConfirm: 'Log out of Voyago?',
+    logoutBody: "You'll need your phone number and a code to sign in again.",
     developer: 'Developer',
     resetMock: 'Reset demo server data',
     expireToken: 'Expire access token (test 401 refresh)',
