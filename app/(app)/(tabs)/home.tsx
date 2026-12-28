@@ -16,6 +16,7 @@ import { PackageCard } from '@/components/PackageCard';
 import { PhotoHero, heroText } from '@/components/PhotoHero';
 import { Segmented } from '@/components/Segmented';
 import { Skeleton } from '@/components/Skeleton';
+import { useTabBarSpace } from '@/components/TabBar';
 import { TextField } from '@/components/TextField';
 import { useBookings } from '@/features/bookings/api';
 import { shareTripText } from '@/features/bookings/ticket';
@@ -29,6 +30,7 @@ type Mode = 'flight' | 'hotel';
 
 /** "/home": search flights or hotels, next trip, holiday packages. */
 export default function Home() {
+  const tabSpace = useTabBarSpace();
   const { t } = useTranslation();
   const { c, space, radius } = useTheme();
   const { width } = useWindowDimensions(); // updates on rotation / split screen
@@ -73,7 +75,7 @@ export default function Home() {
   return (
     <View style={[styles.flex, { backgroundColor: c.bg }]}>
       <Animated.ScrollView
-        contentContainerStyle={{ paddingBottom: space.xl }}
+        contentContainerStyle={{ paddingBottom: tabSpace }}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={c.primary} />}

@@ -11,6 +11,7 @@ import { IconButton } from '@/components/IconButton';
 import { PhotoHero, heroText } from '@/components/PhotoHero';
 import { Skeleton } from '@/components/Skeleton';
 import { EmptyView, ErrorView } from '@/components/StateViews';
+import { useTabBarSpace } from '@/components/TabBar';
 import { TransactionRow } from '@/components/TransactionRow';
 import { useTransactions, useWallet } from '@/features/wallet/api';
 import type { Transaction } from '@/features/wallet/types';
@@ -27,6 +28,7 @@ import { formatMoney } from '@/utils/money';
  * - history: useInfiniteQuery + SectionList grouped by day ("Today", "Yesterday"…)
  */
 export default function WalletScreen() {
+  const tabSpace = useTabBarSpace();
   useSecureScreen('wallet');
   const { t } = useTranslation();
   const { c, radius, space, shadow } = useTheme();
@@ -132,7 +134,7 @@ export default function WalletScreen() {
           </AppText>
         )}
         ListHeaderComponent={header}
-        contentContainerStyle={{ paddingHorizontal: space.md, paddingBottom: space.xl }}
+        contentContainerStyle={{ paddingHorizontal: space.md, paddingBottom: tabSpace }}
         stickySectionHeadersEnabled={false}
         onEndReached={() => txs.hasNextPage && !txs.isFetchingNextPage && txs.fetchNextPage()}
         onEndReachedThreshold={0.4}

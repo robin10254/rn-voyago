@@ -9,6 +9,7 @@ import { PhotoHero, heroText } from '@/components/PhotoHero';
 import { Screen } from '@/components/Screen';
 import { CardSkeletonList } from '@/components/Skeleton';
 import { EmptyView, ErrorView } from '@/components/StateViews';
+import { useTabBarSpace } from '@/components/TabBar';
 import { useBookings } from '@/features/bookings/api';
 import { shareTripText } from '@/features/bookings/ticket';
 import type { Booking } from '@/features/bookings/types';
@@ -22,6 +23,7 @@ import { dayjs } from '@/utils/date';
  * even without internet.
  */
 export default function Bookings() {
+  const tabSpace = useTabBarSpace();
   const { t } = useTranslation();
   const { c } = useTheme();
   const { data, isLoading, error, refetch, isRefetching, dataUpdatedAt } = useBookings();
@@ -74,7 +76,7 @@ export default function Bookings() {
             <AppText style={heroText.soft}>{t('bookings.heroHint')}</AppText>
           </PhotoHero>
         }
-        contentContainerStyle={styles.list}
+        contentContainerStyle={[styles.list, { paddingBottom: tabSpace }]}
         stickySectionHeadersEnabled
         refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={() => void refetch()} tintColor={c.primary} />}
         ListEmptyComponent={

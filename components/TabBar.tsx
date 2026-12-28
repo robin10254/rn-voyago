@@ -2,8 +2,9 @@ import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import type { BottomTabBarProps } from 'expo-router/build/react-navigation/bottom-tabs/types';
 import { useEffect, useState } from 'react';
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View, type ViewStyle } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTheme } from '@/hooks/useTheme';
 
@@ -19,10 +20,32 @@ const ICONS: Record<string, [idle: IconName, active: IconName]> = {
 
 const BAR_HEIGHT = 64;
 const PAD = 6; // inner padding around the tabs; the pill sits inside it
+const TOP_GAP = 6;
+const bottomGap = (insetBottom: number) => Math.max(insetBottom, 10);
+
+/**
+ * The bar floats OVER the screen (transparent wrapper), so scrollable tab screens add this
+ * as bottom padding: their last item can scroll clear of the bar instead of hiding under it.
+ */
+export function useTabBarSpace() {
+  const insets = useSafeAreaInsets();
+  return TOP_GAP + BAR_HEIGHT + bottomGap(insets.bottom) + 16;
+}
+
+/** Web: frosted glass (backdrop blur). Native has no blur here, so the card stays solid. */
+const glass = (dark: boolean): ViewStyle =>
+  Platform.OS === 'web'
+    ? ({
+        backgroundColor: dark ? 'rgba(21,30,46,0.78)' : 'rgba(255,255,255,0.78)',
+        backdropFilter: 'blur(18px) saturate(180%)',
+        WebkitBackdropFilter: 'blur(18px) saturate(180%)',
+      } as ViewStyle)
+    : {};
 
 /**
  * Floating bottom tab bar.
  * - A rounded card that floats above the screen edge (and the home indicator).
+ *   The wrapper is transparent and absolutely positioned: content scrolls behind the bar.
  * - A soft pill slides behind the active tab (spring animation on the UI thread).
  * - Active tab: filled icon + bold primary label. Idle tabs: outline icon, muted label.
  * - Badge from `tabBarBadge`, light haptic on native, full a11y (role "tab", selected state).
@@ -40,13 +63,14 @@ export function TabBar({ state, descriptors, emitter, navigateToTab, insets }: B
   const pillStyle = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
 
   return (
-    <View style={[styles.outer, { backgroundColor: c.bg, paddingBottom: Math.max(insets.bottom, 10) }]}>
+    <View pointerEvents="box-none" style={[styles.outer, { paddingBottom: bottomGap(insets.bottom) }]}>
       <View
         role="tablist"
         onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
         style={[
           styles.bar,
           { backgroundColor: c.card, borderColor: c.border },
+          glass(scheme === 'dark'),
           scheme === 'dark' ? null : shadow(3),
         ]}
       >
@@ -106,7 +130,15 @@ export function TabBar({ state, descriptors, emitter, navigateToTab, insets }: B
 }
 
 const styles = StyleSheet.create({
-  outer: { paddingHorizontal: 12, paddingTop: 6 },
+  outer: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    paddingHorizontal: 12,
+    paddingTop: TOP_GAP,
+    backgroundColor: 'transparent',
+  },
   bar: {
     flexDirection: 'row',
     height: BAR_HEIGHT,
