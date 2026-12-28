@@ -4,7 +4,7 @@ import Constants from 'expo-constants';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Alert, Linking, Platform, Pressable, StyleSheet, Switch, View } from 'react-native';
+import { Linking, Platform, Pressable, StyleSheet, Switch, View } from 'react-native';
 import Toast from 'react-native-toast-message';
 
 import { AppText } from '@/components/AppText';
@@ -20,6 +20,7 @@ import { resetMockServer } from '@/services/mock/server';
 import { tokenStorage } from '@/services/secureStorage';
 import { useAuth } from '@/store/auth';
 import { useSettings, type Language, type ThemeMode } from '@/store/settings';
+import { confirm } from '@/utils/confirm';
 
 /**
  * "/profile": theme, language, security, notifications, logout.
@@ -53,21 +54,29 @@ export default function Profile() {
 
   const toggleNotifications = async (on: boolean) => {
     if (on && !(await requestNotificationPermission())) {
-      Alert.alert(t('profile.notifications'), 'Notifications are off for Voyago in your phone settings.', [
-        { text: t('common.cancel'), style: 'cancel' },
-        { text: t('wallet.openSettings'), onPress: () => Linking.openSettings() },
-      ]);
+      const open = await confirm({
+        title: t('profile.notifications'),
+        message: 'Notifications are off for Voyago in your phone settings.',
+        confirmText: t('wallet.openSettings'),
+        cancelText: t('common.cancel'),
+      });
+      if (open) void Linking.openSettings();
       return;
     }
     setNotificationsEnabled(on);
     if (on) void registerForPushNotifications();
   };
 
-  const confirmLogout = () =>
-    Alert.alert(t('profile.logoutConfirm'), undefined, [
-      { text: t('common.cancel'), style: 'cancel' },
-      { text: t('profile.logout'), style: 'destructive', onPress: () => void logout() },
-    ]);
+  const confirmLogout = async () => {
+    const ok = await confirm({
+      title: t('profile.logoutConfirm'),
+      confirmText: t('profile.logout'),
+      cancelText: t('common.cancel'),
+      destructive: true,
+    });
+    // logout() sets status to signedOut; the (app) layout then redirects to /login
+    if (ok) await logout();
+  };
 
   const initials = (user?.name ?? '?')
     .split(' ')

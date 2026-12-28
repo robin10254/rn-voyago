@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Stack, useLocalSearchParams, type ErrorBoundaryProps } from 'expo-router';
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Linking, StyleSheet, View } from 'react-native';
+import { Linking, StyleSheet, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 import Toast from 'react-native-toast-message';
 
@@ -21,6 +21,7 @@ import { config } from '@/constants/config';
 import { useBooking, useCancelBooking } from '@/features/bookings/api';
 import { addTripToCalendar, copyPnr, shareTicketPdf, shareTripText } from '@/features/bookings/ticket';
 import { useTheme } from '@/hooks/useTheme';
+import { confirm } from '@/utils/confirm';
 import { dayjs, formatDateInZone, formatTimeInZone } from '@/utils/date';
 import { getErrorMessage } from '@/utils/errors';
 import { newIdempotencyKey } from '@/utils/idempotency';
@@ -43,22 +44,23 @@ export default function BookingDetails() {
 
   const canCancel = b.status === 'confirmed' && dayjs(b.startAt).isAfter(dayjs());
 
-  const confirmCancel = () =>
-    Alert.alert(t('bookings.cancelTitle'), t('bookings.cancelBody'), [
-      { text: t('common.no'), style: 'cancel' },
+  const confirmCancel = async () => {
+    const ok = await confirm({
+      title: t('bookings.cancelTitle'),
+      message: t('bookings.cancelBody'),
+      confirmText: t('common.yes'),
+      cancelText: t('common.no'),
+      destructive: true,
+    });
+    if (!ok) return;
+    cancel.mutate(
+      { id: b.id, idempotencyKey: cancelKey.current },
       {
-        text: t('common.yes'),
-        style: 'destructive',
-        onPress: () =>
-          cancel.mutate(
-            { id: b.id, idempotencyKey: cancelKey.current },
-            {
-              onSuccess: () => Toast.show({ type: 'success', text1: t('bookings.cancelled') }),
-              onError: (e) => Toast.show({ type: 'error', text1: getErrorMessage(e) }),
-            },
-          ),
+        onSuccess: () => Toast.show({ type: 'success', text1: t('bookings.cancelled') }),
+        onError: (e) => Toast.show({ type: 'error', text1: getErrorMessage(e) }),
       },
-    ]);
+    );
+  };
 
   return (
     <Screen scroll>
