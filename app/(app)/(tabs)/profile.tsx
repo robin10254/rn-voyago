@@ -11,6 +11,7 @@ import { Card } from '@/components/Card';
 import { PhotoHero, heroText } from '@/components/PhotoHero';
 import { Screen } from '@/components/Screen';
 import { Segmented } from '@/components/Segmented';
+import { useTabBarSpace } from '@/components/TabBar';
 import { config } from '@/constants/config';
 import { registerForPushNotifications, requestNotificationPermission } from '@/features/notifications/notifications';
 import { useAuthorize } from '@/hooks/useAuthorize';
@@ -28,6 +29,7 @@ import { confirm } from '@/utils/confirm';
  * the pattern iOS Settings and Android use, so it feels familiar on both.
  */
 export default function Profile() {
+  const tabSpace = useTabBarSpace();
   const { t } = useTranslation();
   const { c, space } = useTheme();
   const qc = useQueryClient();
@@ -88,7 +90,7 @@ export default function Profile() {
     .toUpperCase();
 
   return (
-    <Screen scroll edges={[]}>
+    <Screen scroll edges={[]} contentStyle={{ paddingBottom: tabSpace }}>
       {/* Header */}
       {/* Full width: cancel the Screen's padding */}
       <PhotoHero photo="profile" extraTop={12} style={{ marginHorizontal: -space.md, marginTop: -space.md }} contentStyle={styles.heroContent}>
