@@ -5,6 +5,7 @@ import { RefreshControl, SectionList, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
 import { BookingCard } from '@/components/BookingCard';
+import { PhotoHero, heroText } from '@/components/PhotoHero';
 import { Screen } from '@/components/Screen';
 import { CardSkeletonList } from '@/components/Skeleton';
 import { EmptyView, ErrorView } from '@/components/StateViews';
@@ -65,6 +66,14 @@ export default function Bookings() {
           </AppText>
         )}
         ItemSeparatorComponent={() => <View style={styles.sep} />}
+        ListHeaderComponent={
+          <PhotoHero photo="trips" extraTop={40} style={styles.hero}>
+            <AppText variant="title" style={heroText.title}>
+              {t('bookings.title')}
+            </AppText>
+            <AppText style={heroText.soft}>{t('bookings.heroHint')}</AppText>
+          </PhotoHero>
+        }
         contentContainerStyle={styles.list}
         stickySectionHeadersEnabled
         refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={() => void refetch()} tintColor={c.primary} />}
@@ -89,7 +98,9 @@ export default function Bookings() {
 }
 
 const styles = StyleSheet.create({
-  list: { padding: 16, flexGrow: 1 },
+  list: { padding: 16, paddingTop: 0, flexGrow: 1 },
+  // Full width: cancel the list's side padding
+  hero: { marginHorizontal: -16, marginBottom: 8 },
   header: { paddingVertical: 8 },
   sep: { height: 12 },
   footer: { marginTop: 16 },

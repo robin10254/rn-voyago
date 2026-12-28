@@ -4,11 +4,11 @@ import { router, type Href } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, RefreshControl, SectionList, StyleSheet, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AmountText } from '@/components/AmountText';
 import { AppText } from '@/components/AppText';
 import { IconButton } from '@/components/IconButton';
+import { PhotoHero, heroText } from '@/components/PhotoHero';
 import { Skeleton } from '@/components/Skeleton';
 import { EmptyView, ErrorView } from '@/components/StateViews';
 import { TransactionRow } from '@/components/TransactionRow';
@@ -29,8 +29,7 @@ import { formatMoney } from '@/utils/money';
 export default function WalletScreen() {
   useSecureScreen('wallet');
   const { t } = useTranslation();
-  const { c, radius, space } = useTheme();
-  const insets = useSafeAreaInsets();
+  const { c, radius, space, shadow } = useTheme();
   const [hidden, setHidden] = useState(false);
 
   const wallet = useWallet();
@@ -64,11 +63,17 @@ export default function WalletScreen() {
 
   const header = (
     <View style={{ gap: space.md, marginBottom: space.sm }}>
+      <PhotoHero photo="wallet" extraTop={12} style={{ marginHorizontal: -space.md }} contentStyle={styles.hero}>
+        <AppText variant="title" style={heroText.title}>
+          {t('wallet.title')}
+        </AppText>
+        <AppText style={heroText.soft}>{t('wallet.heroHint')}</AppText>
+      </PhotoHero>
       <LinearGradient
         colors={['#0F3D91', c.primary]}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
-        style={[styles.balanceCard, { borderRadius: radius.lg, marginTop: insets.top + space.sm }]}
+        style={[styles.balanceCard, shadow(3), { borderRadius: radius.lg, marginTop: -84 }]}
       >
         <View style={styles.row}>
           <AppText style={styles.white}>{t('wallet.balance')}</AppText>
@@ -150,6 +155,7 @@ export default function WalletScreen() {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   white: { color: '#fff' },
+  hero: { paddingBottom: 116 },
   balanceCard: { padding: 20, gap: 8 },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   actions: { flexDirection: 'row', justifyContent: 'space-between' },

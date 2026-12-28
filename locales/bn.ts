@@ -146,6 +146,7 @@ export const bn: Translation = {
   },
   bookings: {
     title: 'আমার ট্রিপ',
+    heroHint: 'ইন্টারনেট ছাড়াও টিকিট দেখা যাবে',
     upcoming: 'সামনের ট্রিপ',
     past: 'আগের ও বাতিল',
     empty: 'এখনো কোনো ট্রিপ নেই',
@@ -166,6 +167,7 @@ export const bn: Translation = {
   },
   wallet: {
     title: 'ওয়ালেট',
+    heroHint: 'সেকেন্ডেই টাকা পাঠান, নিন ও পে করুন',
     balance: 'বর্তমান ব্যালান্স',
     showBalance: 'ব্যালান্স দেখান',
     hideBalance: 'ব্যালান্স লুকান',

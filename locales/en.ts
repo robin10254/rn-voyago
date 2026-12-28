@@ -144,6 +144,7 @@ export const en = {
   },
   bookings: {
     title: 'My trips',
+    heroHint: 'Your tickets work offline too',
     upcoming: 'Upcoming',
     past: 'Past & cancelled',
     empty: 'No trips yet',
@@ -164,6 +165,7 @@ export const en = {
   },
   wallet: {
     title: 'Wallet',
+    heroHint: 'Send, receive and pay in seconds',
     balance: 'Available balance',
     showBalance: 'Show balance',
     hideBalance: 'Hide balance',

@@ -1,7 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useQueryClient } from '@tanstack/react-query';
 import Constants from 'expo-constants';
-import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Linking, Platform, Pressable, StyleSheet, Switch, View } from 'react-native';
@@ -9,6 +8,7 @@ import Toast from 'react-native-toast-message';
 
 import { AppText } from '@/components/AppText';
 import { Card } from '@/components/Card';
+import { PhotoHero, heroText } from '@/components/PhotoHero';
 import { Screen } from '@/components/Screen';
 import { Segmented } from '@/components/Segmented';
 import { config } from '@/constants/config';
@@ -29,7 +29,7 @@ import { confirm } from '@/utils/confirm';
  */
 export default function Profile() {
   const { t } = useTranslation();
-  const { c, radius, scheme } = useTheme();
+  const { c, space } = useTheme();
   const qc = useQueryClient();
   const authorize = useAuthorize();
   const user = useAuth((s) => s.user);
@@ -90,9 +90,12 @@ export default function Profile() {
   return (
     <Screen scroll edges={[]}>
       {/* Header */}
-      <LinearGradient
-        // Fixed brand blues: white text stays readable in dark mode too (c.primary is light blue there)
-        colors={scheme === 'dark' ? ['#1A4FB0', '#2E6BD6'] : [c.primary, '#5B8DEF']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.header, { borderRadius: radius.lg + 8 }]}>
+      {/* Full width: cancel the Screen's padding */}
+      <PhotoHero photo="profile" extraTop={12} style={{ marginHorizontal: -space.md, marginTop: -space.md }} contentStyle={styles.heroContent}>
+        <AppText variant="title" style={heroText.title}>
+          {t('profile.title')}
+        </AppText>
+        <View style={styles.header}>
         <View style={styles.avatar}>
           <AppText variant="heading" style={styles.white}>
             {initials}
@@ -109,7 +112,8 @@ export default function Profile() {
             </AppText>
           </View>
         </View>
-      </LinearGradient>
+        </View>
+      </PhotoHero>
 
       <Section title={t('profile.preferences')}>
         <View style={styles.block}>
@@ -343,7 +347,8 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   white: { color: '#fff' },
   whiteSoft: { color: 'rgba(255,255,255,0.85)' },
-  header: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 18 },
+  heroContent: { paddingBottom: 32 },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: 14 },
   avatar: {
     width: 60,
     height: 60,

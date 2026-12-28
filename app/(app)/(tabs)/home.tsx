@@ -1,11 +1,9 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FlatList, Pressable, RefreshControl, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { useShallow } from 'zustand/react/shallow';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AirportPicker } from '@/components/AirportPicker';
 import { AppText } from '@/components/AppText';
@@ -15,6 +13,7 @@ import { Card } from '@/components/Card';
 import { DateField } from '@/components/DateField';
 import { IconButton } from '@/components/IconButton';
 import { PackageCard } from '@/components/PackageCard';
+import { PhotoHero, heroText } from '@/components/PhotoHero';
 import { Segmented } from '@/components/Segmented';
 import { Skeleton } from '@/components/Skeleton';
 import { TextField } from '@/components/TextField';
@@ -32,7 +31,6 @@ type Mode = 'flight' | 'hotel';
 export default function Home() {
   const { t } = useTranslation();
   const { c, space, radius } = useTheme();
-  const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions(); // updates on rotation / split screen
   const user = useAuth((s) => s.user);
   const [mode, setMode] = useState<Mode>('flight');
@@ -80,12 +78,12 @@ export default function Home() {
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={c.primary} />}
       >
-        <LinearGradient colors={[c.primary, '#5B8DEF']} style={[styles.hero, { paddingTop: insets.top + space.md }]}>
-          <AppText style={styles.white}>{t('home.greeting', { name: user?.name ?? '' })}</AppText>
-          <AppText variant="title" style={styles.white}>
+        <PhotoHero photo="home" extraTop={16} contentStyle={styles.hero}>
+          <AppText style={heroText.soft}>{t('home.greeting', { name: user?.name ?? '' })}</AppText>
+          <AppText variant="display" style={heroText.title}>
             {t('home.title')}
           </AppText>
-        </LinearGradient>
+        </PhotoHero>
 
         <Card style={[styles.searchCard, { marginHorizontal: space.md, gap: space.md }]}>
           <Segmented<Mode>
@@ -215,7 +213,7 @@ function Stepper({ label, value, onChange }: { label: string; value: number; onC
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   white: { color: '#fff' },
-  hero: { paddingHorizontal: 20, paddingBottom: 64, gap: 4 },
+  hero: { paddingBottom: 76 },
   searchCard: { marginTop: -44 },
   routeRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   airport: { flex: 1, borderWidth: 1, padding: 10 },
