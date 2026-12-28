@@ -42,6 +42,9 @@ export const en = {
     resend: 'Resend code',
     codeSent: 'Code sent',
     demoHint: 'Demo code: 123456',
+    secureBadge: 'Secure sign in',
+    welcomeHint: "Enter your mobile number. We'll text you a 6-digit code.",
+    privacy: 'Your number is only used to sign in',
   },
   datePicker: {
     title: 'Select date',
