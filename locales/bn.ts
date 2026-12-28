@@ -44,6 +44,9 @@ export const bn: Translation = {
     resend: 'আবার কোড পাঠান',
     codeSent: 'কোড পাঠানো হয়েছে',
     demoHint: 'ডেমো কোড: 123456',
+    secureBadge: 'নিরাপদ লগ ইন',
+    welcomeHint: 'মোবাইল নম্বর দিন। আমরা ৬ সংখ্যার একটি কোড পাঠাব।',
+    privacy: 'আপনার নম্বর শুধু লগ ইনের জন্য ব্যবহার হয়',
   },
   datePicker: {
     title: 'তারিখ বেছে নিন',
