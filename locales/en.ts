@@ -43,6 +43,15 @@ export const en = {
     codeSent: 'Code sent',
     demoHint: 'Demo code: 123456',
   },
+  datePicker: {
+    title: 'Select date',
+    today: 'Today',
+    tomorrow: 'Tomorrow',
+    weekend: 'This Friday',
+    nextWeek: 'Next week',
+    prevMonth: 'Previous month',
+    nextMonth: 'Next month',
+  },
   home: {
     greeting: 'Hi, {{name}}',
     title: 'Where to next?',

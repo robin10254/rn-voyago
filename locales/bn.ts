@@ -45,6 +45,15 @@ export const bn: Translation = {
     codeSent: 'কোড পাঠানো হয়েছে',
     demoHint: 'ডেমো কোড: 123456',
   },
+  datePicker: {
+    title: 'তারিখ বেছে নিন',
+    today: 'আজ',
+    tomorrow: 'আগামীকাল',
+    weekend: 'এই শুক্রবার',
+    nextWeek: 'আগামী সপ্তাহ',
+    prevMonth: 'আগের মাস',
+    nextMonth: 'পরের মাস',
+  },
   home: {
     greeting: 'হ্যালো, {{name}}',
     title: 'এবার কোথায় যাবেন?',
