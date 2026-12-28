@@ -34,12 +34,13 @@ export default function TabsLayout() {
         name="bookings"
         options={{
           title: t('tabs.bookings'),
+          headerShown: false,
           tabBarIcon: icon('airplane'),
           tabBarBadge: upcoming > 0 ? upcoming : undefined,
         }}
       />
       <Tabs.Screen name="wallet" options={{ title: t('tabs.wallet'), headerShown: false, tabBarIcon: icon('wallet') }} />
-      <Tabs.Screen name="profile" options={{ title: t('tabs.profile'), tabBarIcon: icon('person-circle') }} />
+      <Tabs.Screen name="profile" options={{ title: t('tabs.profile'), headerShown: false, tabBarIcon: icon('person-circle') }} />
     </Tabs>
   );
 }
