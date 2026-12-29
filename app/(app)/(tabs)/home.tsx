@@ -14,6 +14,7 @@ import { DateField } from '@/components/DateField';
 import { IconButton } from '@/components/IconButton';
 import { PackageCard } from '@/components/PackageCard';
 import { PhotoHero, heroText } from '@/components/PhotoHero';
+import { RecentSearchChips } from '@/components/RecentSearchChips';
 import { Segmented } from '@/components/Segmented';
 import { Skeleton } from '@/components/Skeleton';
 import { useTabBarSpace } from '@/components/TabBar';
@@ -23,6 +24,7 @@ import { shareTripText } from '@/features/bookings/ticket';
 import { usePackages } from '@/features/packages/api';
 import { useTheme } from '@/hooks/useTheme';
 import { useAuth } from '@/store/auth';
+import { useRecentSearches, type RecentRoute } from '@/store/recentSearches';
 import { useSearch } from '@/store/search';
 import { dayjs } from '@/utils/date';
 
@@ -55,6 +57,18 @@ export default function Home() {
         .sort((a, b) => a.startAt.localeCompare(b.startAt))[0],
     [bookings.data],
   );
+
+  // Search = remember the route (for the "Recent" chips), then open results
+  const searchFlights = () => {
+    const { from, to } = useSearch.getState();
+    useRecentSearches.getState().add({ from, to });
+    router.push('/flights');
+  };
+  const searchRecent = (r: RecentRoute) => {
+    search.setFrom(r.from);
+    search.setTo(r.to);
+    searchFlights();
+  };
 
   const openPackage = useCallback((id: string) => router.push(`/package/${id}`), []);
   const openBooking = useCallback((id: string) => router.push(`/booking/${id}`), []);
@@ -133,9 +147,10 @@ export default function Home() {
               <Button
                 title={t('home.searchFlights')}
                 icon="search"
-                onPress={() => router.push('/flights')}
+                onPress={searchFlights}
                 testID="search-flights"
               />
+              <RecentSearchChips onPick={searchRecent} />
             </>
           ) : (
             <>
