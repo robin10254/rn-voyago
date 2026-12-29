@@ -16,6 +16,7 @@ import { EmptyView, ErrorView } from '@/components/StateViews';
 import { useFlightSearch } from '@/features/flights/api';
 import type { Flight } from '@/features/flights/types';
 import { useTheme } from '@/hooks/useTheme';
+import { usePriceAlerts } from '@/store/priceAlerts';
 import { selectFlightParams, useSearch } from '@/store/search';
 
 /**
@@ -52,6 +53,12 @@ export default function FlightResults() {
     if (q.hasNextPage && !q.isFetchingNextPage) void q.fetchNextPage();
   }, [q]);
 
+  // Cheapest fare in the results (for the price alert) and whether this trip already has one
+  const cheapest = useMemo(() => (flights.length ? Math.min(...flights.map((f) => f.price)) : null), [flights]);
+  const hasAlert = usePriceAlerts((s) =>
+    s.alerts.some((a) => a.from.code === params.from && a.to.code === params.to && a.date === params.date && !a.triggeredAt),
+  );
+
   const filtersActive = params.airlines.length > 0 || params.maxStops !== null || params.sort !== 'price';
 
   return (
@@ -60,12 +67,22 @@ export default function FlightResults() {
         options={{
           title: `${fromCity} → ${toCity}`,
           headerRight: () => (
-            <IconButton
-              icon={filtersActive ? 'options' : 'options-outline'}
-              accessibilityLabel={t('flights.filters')}
-              onPress={() => sheet.current?.present()}
-              color={c.primary}
-            />
+            <View style={styles.headerActions}>
+              <IconButton
+                icon={hasAlert ? 'notifications' : 'notifications-outline'}
+                accessibilityLabel={t('priceAlerts.create')}
+                onPress={() =>
+                  router.push({ pathname: '/price-alerts/new', params: { lowest: cheapest ? String(cheapest) : '' } })
+                }
+                color={c.primary}
+              />
+              <IconButton
+                icon={filtersActive ? 'options' : 'options-outline'}
+                accessibilityLabel={t('flights.filters')}
+                onPress={() => sheet.current?.present()}
+                color={c.primary}
+              />
+            </View>
           ),
         }}
       />
@@ -112,6 +129,7 @@ function Separator() {
 }
 
 const styles = StyleSheet.create({
+  headerActions: { flexDirection: 'row' },
   list: { padding: 16 },
   header: { marginBottom: 12 },
   sep: { height: 12 },

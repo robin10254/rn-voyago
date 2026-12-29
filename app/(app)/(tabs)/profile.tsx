@@ -13,13 +13,15 @@ import { Screen } from '@/components/Screen';
 import { Segmented } from '@/components/Segmented';
 import { useTabBarSpace } from '@/components/TabBar';
 import { config } from '@/constants/config';
+import { checkPriceAlerts } from '@/features/flights/usePriceAlertWatcher';
 import { registerForPushNotifications, requestNotificationPermission } from '@/features/notifications/notifications';
 import { useAuthorize } from '@/hooks/useAuthorize';
 import { useTheme } from '@/hooks/useTheme';
 import { biometrics } from '@/services/biometrics';
-import { resetMockServer } from '@/services/mock/server';
+import { resetMockServer, setMockPriceDrop } from '@/services/mock/server';
 import { tokenStorage } from '@/services/secureStorage';
 import { useAuth } from '@/store/auth';
+import { alertStatus, usePriceAlerts } from '@/store/priceAlerts';
 import { useSettings, type Language, type ThemeMode } from '@/store/settings';
 import { confirm } from '@/utils/confirm';
 
@@ -33,6 +35,7 @@ export default function Profile() {
   const { t } = useTranslation();
   const { c, space } = useTheme();
   const qc = useQueryClient();
+  const alertCount = usePriceAlerts((s) => s.alerts.filter((a) => alertStatus(a) === 'watching').length);
   const authorize = useAuthorize();
   const user = useAuth((s) => s.user);
   const logout = useAuth((s) => s.logout);
@@ -175,6 +178,14 @@ export default function Profile() {
           value={notificationsEnabled}
           onChange={toggleNotifications}
         />
+        <Divider />
+        <LinkRow
+          icon="trending-down"
+          color={c.success}
+          label={t('priceAlerts.title')}
+          hint={alertCount ? t('priceAlerts.count', { count: alertCount }) : t('priceAlerts.profileHint')}
+          onPress={() => router.push('/price-alerts')}
+        />
       </Section>
 
       <Section title={t('profile.help')}>
@@ -197,6 +208,18 @@ export default function Profile() {
               await tokenStorage.setAccessToken('expired-token');
               await qc.invalidateQueries({ queryKey: ['wallet'] }); // next call gets 401 -> refresh -> retry
               Toast.show({ type: 'info', text1: 'Token expired. Open Wallet: it refreshes silently.' });
+            }}
+          />
+          <Divider />
+          <LinkRow
+            icon="trending-down"
+            color={c.textMuted}
+            label={t('profile.dropPrices')}
+            onPress={async () => {
+              setMockPriceDrop(30);
+              Toast.show({ type: 'info', text1: 'Fares are 30% cheaper until the app reloads.' });
+              await qc.invalidateQueries({ queryKey: ['flights'] });
+              await checkPriceAlerts(); // a hit replaces the toast above with the alert
             }}
           />
           <Divider />
