@@ -73,6 +73,11 @@ export const en = {
     nextTrip: 'Your next trip',
     pickAirport: 'Choose airport',
     searchAirport: 'City or airport code',
+    recent: 'Recent searches',
+    clear: 'Clear',
+    clearRecent: 'Clear recent searches',
+    searchRoute: 'Search {{route}} again',
+    removeRecent: 'Remove {{route}}',
   },
   flights: {
     sort: 'Sort',

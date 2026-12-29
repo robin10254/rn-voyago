@@ -75,6 +75,11 @@ export const bn: Translation = {
     nextTrip: 'আপনার পরের ট্রিপ',
     pickAirport: 'এয়ারপোর্ট বাছুন',
     searchAirport: 'শহর বা এয়ারপোর্ট কোড',
+    recent: 'সাম্প্রতিক খোঁজ',
+    clear: 'মুছুন',
+    clearRecent: 'সাম্প্রতিক খোঁজ মুছুন',
+    searchRoute: '{{route}} আবার খুঁজুন',
+    removeRecent: '{{route}} সরান',
   },
   flights: {
     sort: 'সাজান',
