@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { LockScreen } from '@/components/LockScreen';
 import { PinPromptHost } from '@/components/PinPromptHost';
 import { registerForPushNotifications } from '@/features/notifications/notifications';
+import { usePriceAlertWatcher } from '@/features/flights/usePriceAlertWatcher';
 import { useNotificationObserver } from '@/features/notifications/useNotificationObserver';
 import { useAutoLock } from '@/hooks/useAutoLock';
 import { useAuth } from '@/store/auth';
@@ -23,6 +24,7 @@ export default function AppLayout() {
 
   useAutoLock();
   useNotificationObserver(signedIn);
+  usePriceAlertWatcher(signedIn);
 
   useEffect(() => {
     if (signedIn && notificationsEnabled) void registerForPushNotifications();
@@ -41,6 +43,8 @@ export default function AppLayout() {
         <Stack.Screen name="hotel/[id]" options={{ title: '' }} />
         <Stack.Screen name="package/[id]" options={{ title: '' }} />
         <Stack.Screen name="checkout" options={{ title: t('checkout.title') }} />
+        <Stack.Screen name="price-alerts/index" options={{ title: t('priceAlerts.title') }} />
+        <Stack.Screen name="price-alerts/new" options={{ title: t('priceAlerts.create'), presentation: 'modal' }} />
         {/* No swipe-back during payment (Android back is handled in the screen) */}
         <Stack.Screen name="payment/[id]" options={{ title: t('payment.title'), gestureEnabled: false, headerBackVisible: false }} />
         <Stack.Screen name="payment/callback" options={{ headerShown: false }} />

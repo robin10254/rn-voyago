@@ -161,6 +161,15 @@ function airport(code: string): Airport {
 // ---------------------------------------------------------------------------
 // Flights: generated per route + date
 // ---------------------------------------------------------------------------
+/**
+ * Dev tool (Profile > Developer): make every fare N% cheaper, to see price
+ * alerts fire. In memory only: a reload puts prices back.
+ */
+let priceDropPercent = 0;
+export function setMockPriceDrop(percent: number) {
+  priceDropPercent = Math.min(90, Math.max(0, percent));
+}
+
 function generateFlights(fromCode: string, toCode: string, date: string): Flight[] {
   const from = airport(fromCode);
   const to = airport(toCode);
@@ -178,7 +187,7 @@ function generateFlights(fromCode: string, toCode: string, date: string): Flight
     const departMinutes = 5 * Math.floor((330 + rand() * (22 * 60 - 330)) / 5);
     const departAt = dayStart.add(departMinutes, 'minute');
     const tk = domestic ? 3500 + rand() * 4000 : 18000 + rand() * 60000 - stops * 4000;
-    const price = Math.round(tk / 10) * 1000; // whole 10-taka steps, in poisha
+    const price = Math.round((tk * (1 - priceDropPercent / 100)) / 10) * 1000; // whole 10-taka steps, in poisha
     return {
       id: `${from.code}-${to.code}-${date}-${i}`,
       airline: al.name,
