@@ -44,6 +44,7 @@ export default function AppLayout() {
         <Stack.Screen name="payment/[id]" options={{ title: t('payment.title'), gestureEnabled: false, headerBackVisible: false }} />
         <Stack.Screen name="payment/callback" options={{ headerShown: false }} />
         <Stack.Screen name="booking/[id]" options={{ title: '' }} />
+        <Stack.Screen name="budget/[id]" options={{ title: t('budget.title') }} />
         <Stack.Screen name="transaction/[id]" options={{ title: t('wallet.receipt'), presentation: 'modal' }} />
         <Stack.Screen name="send-money" options={{ title: t('wallet.sendMoney'), presentation: 'modal' }} />
         <Stack.Screen name="add-money" options={{ title: t('wallet.topUpTitle'), presentation: 'modal' }} />
