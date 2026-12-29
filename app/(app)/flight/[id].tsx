@@ -46,7 +46,8 @@ export default function FlightDetails() {
           <Button
             title={t('flights.book')}
             onPress={() =>
-              router.push({ pathname: '/checkout', params: { kind: 'flight', itemId: flight.id, quantity: String(passengers) } })
+              // Flights: pick seats first, then checkout
+              router.push({ pathname: '/seats/[id]', params: { id: flight.id, quantity: String(passengers) } })
             }
             style={styles.flex}
           />

@@ -37,20 +37,23 @@ const METHODS: { value: PaymentMethod; icon: keyof typeof Ionicons.glyphMap; lab
 ];
 
 /**
- * "/checkout?kind=flight&itemId=..&quantity=2"
+ * "/checkout?kind=flight&itemId=..&quantity=2&seats=3A,3B" (seats: flights only)
  * Money rules in action:
  *  - the PRICE comes from the server (POST /quotes); we send only ids
  *  - one idempotency key per attempt, Pay disabled while sending
  *  - wallet payments need Face ID / PIN first
  */
 export default function Checkout() {
-  const { kind, itemId, quantity } = useLocalSearchParams<{ kind: BookingKind; itemId: string; quantity: string }>();
+  const { kind, itemId, quantity, seats } = useLocalSearchParams<{ kind: BookingKind; itemId: string; quantity: string; seats?: string }>();
   const { t } = useTranslation();
   const { c, radius } = useTheme();
   const user = useAuth((s) => s.user);
   const authorize = useAuthorize();
 
-  const quoteReq = useMemo(() => ({ kind, itemId, quantity: Number(quantity) || 1 }), [kind, itemId, quantity]);
+  const quoteReq = useMemo(
+    () => ({ kind, itemId, quantity: Number(quantity) || 1, seats: seats ? seats.split(',') : undefined }),
+    [kind, itemId, quantity, seats],
+  );
   const quote = useQuote(quoteReq);
   const wallet = useWallet();
   const createBooking = useCreateBooking();
@@ -251,6 +254,9 @@ export default function Checkout() {
             <InfoRow label={t('checkout.base')} value={<AmountText amount={q.base} variant="label" />} />
             <InfoRow label={t('checkout.tax')} value={<AmountText amount={q.tax} variant="label" />} />
             <InfoRow label={t('checkout.fee')} value={<AmountText amount={q.fee} variant="label" />} />
+            {!!q.seatFee && (
+              <InfoRow label={t('flights.seatFee')} value={<AmountText amount={q.seatFee} variant="label" />} />
+            )}
             <View style={[styles.divider, { backgroundColor: c.border }]} />
             <InfoRow bold label={t('checkout.total')} value={<AmountText amount={q.total} variant="heading" tone="primary" />} />
           </>

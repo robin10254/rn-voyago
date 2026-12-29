@@ -34,6 +34,21 @@ export type Flight = {
   airlineWebsite: string;
 };
 
+/**
+ * Cabin seat map for one flight. Seat ids look like "12C" (row + column letter).
+ * `columns` has `null` where the aisle is, e.g. ['A', 'B', null, 'C', 'D'].
+ */
+export type SeatMap = {
+  flightId: string;
+  columns: (string | null)[];
+  rows: number;
+  /** Seats nobody can pick (already sold). */
+  taken: string[];
+  /** Rows 1..frontRows have extra legroom and cost `frontFee` per seat. */
+  frontRows: number;
+  frontFee: Poisha;
+};
+
 /** Search + filters. All of it goes into the query key. */
 export type FlightSearchParams = {
   from: string;

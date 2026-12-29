@@ -107,6 +107,7 @@ export default function BookingDetails() {
         <InfoRow label={t('checkout.base')} value={<AmountText amount={b.base} variant="label" />} />
         <InfoRow label={t('checkout.tax')} value={<AmountText amount={b.tax} variant="label" />} />
         <InfoRow label={t('checkout.fee')} value={<AmountText amount={b.fee} variant="label" />} />
+        {!!b.seatFee && <InfoRow label={t('flights.seatFee')} value={<AmountText amount={b.seatFee} variant="label" />} />}
         <InfoRow bold label={t('checkout.total')} value={<AmountText amount={b.total} variant="heading" />} />
         <InfoRow label={t('checkout.payment')} value={<StatusBadge status={b.payment.status} />} />
         <InfoRow label={t('payment.transactionId')} value={b.payment.transactionId ?? '-'} />

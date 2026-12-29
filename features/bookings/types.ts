@@ -24,6 +24,9 @@ export type Quote = {
   base: Poisha;
   tax: Poisha;
   fee: Poisha;
+  /** Flights only: the seats picked on the seat map, and their extra cost (front rows). */
+  seats?: string[];
+  seatFee?: Poisha;
   total: Poisha;
   expiresAt: string;
 };
@@ -53,13 +56,15 @@ export type Booking = {
   base: Poisha;
   tax: Poisha;
   fee: Poisha;
+  seats?: string[];
+  seatFee?: Poisha;
   total: Poisha;
   status: BookingStatus;
   payment: BookingPayment;
   createdAt: string;
 };
 
-export type CreateQuoteRequest = { kind: BookingKind; itemId: string; quantity: number };
+export type CreateQuoteRequest = { kind: BookingKind; itemId: string; quantity: number; seats?: string[] };
 export type CreateBookingRequest = {
   quoteId: string;
   passenger: Passenger;
