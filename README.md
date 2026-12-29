@@ -9,7 +9,10 @@ The table below maps each topic to the file that implements it. The code is comm
 ## Features
 
 - Phone + OTP login, 4-digit PIN, Face ID / fingerprint, auto lock, screenshot blocking on money screens
-- Flight and hotel search, holiday packages, checkout with server-side pricing and payment gateway flow
+- Flight and hotel search with recent-search chips, holiday packages, checkout with server-side pricing and payment gateway flow
+- Seat selection on a cabin map, with extra-legroom seats priced and checked by the server
+- Price alerts: set a target fare and get a notification when it drops
+- Trip budget per booking: set a budget, log expenses by category, see what is left
 - My trips with offline tickets (QR, PDF, share, add to calendar)
 - Wallet: balance, send money with PIN, receive by QR, scan to pay, transaction history
 - Light / dark mode, English / বাংলা, works on iOS, Android and web
@@ -41,18 +44,20 @@ app/                     screens only (Expo Router, file = route)
   (auth)/login, otp      "/login", "/otp"   (redirects away when already signed in)
   (app)/_layout.tsx      AUTH GATE: <Redirect href="/login" />, lock screen, PIN prompt
   (app)/(tabs)/          home, bookings, wallet, profile  (bottom tabs)
-  (app)/flights, flight/[id], hotels, hotel/[id], package/[id]
-  (app)/checkout, payment/[id], payment/callback, booking/[id]
+  (app)/flights, flight/[id], seats/[id], hotels, hotel/[id], package/[id]
+  (app)/checkout, payment/[id], payment/callback, booking/[id], budget/[id]
+  (app)/price-alerts, price-alerts/new  (modal)
   (app)/send-money, add-money, receive, scan, pay, transaction/[id]  (wallet)
-components/              reusable UI (Button, TextField, DateField, PhotoHero, ConfirmHost, PinPad, …)
+components/              reusable UI (Button, TextField, DateField, PhotoHero, TabBar, ConfirmHost, PinPad, …)
 features/<name>/         types.ts, api.ts (React Query hooks), schemas.ts (zod)
 services/                api.ts (axios), queryClient, secureStorage, pin, biometrics, i18n, sentry, mock/
-store/                   Zustand: auth, settings, search, lock
+store/                   Zustand: auth, settings, search, lock, recentSearches, tripBudgets, priceAlerts
 hooks/                   useTheme, useDebounce, useAuthorize, useAutoLock, useSecureScreen, …
 constants/               theme.ts (colors, spacing), config.ts (env)
 utils/                   money, date, errors, logger, idempotency, confirm
 locales/                 en.ts, bn.ts
 __tests__/  .maestro/    unit/component tests, end-to-end flows
+.github/workflows/       CI: typecheck + tests on every pull request
 ```
 
 ## Cheat sheet topic → where to find it
@@ -70,8 +75,9 @@ __tests__/  .maestro/    unit/component tests, end-to-end flows
 | Confirm dialogs that work on web too (`Alert.alert` does nothing on react-native-web) | `utils/confirm.ts`, `components/ConfirmHost.tsx` |
 | Linking (tel/https/settings), Share, Clipboard, Toast, Keyboard.dismiss | `booking/[id].tsx`, `features/bookings/ticket.ts`, `login.tsx`, `scan.tsx` |
 | useFocusEffect refresh, AppState | `hooks/useRefreshOnFocus.ts`, `hooks/useAutoLock.ts`, `services/queryClient.ts` |
-| Icons, custom font (`useFonts`), `useWindowDimensions` | tab layout, `app/_layout.tsx`, home, `login.tsx`, `DateField` |
-| Timer cleanup (`setInterval` + `clearInterval`) | `app/(auth)/otp.tsx` (resend countdown) |
+| Icons, custom font (`useFonts`), `useWindowDimensions` | `components/TabBar.tsx`, `app/_layout.tsx`, home, `login.tsx`, `DateField`, `seats/[id].tsx` |
+| Custom tab bar (`tabBar` prop, sliding pill, overlay with safe-area padding) | `components/TabBar.tsx`, `app/(app)/(tabs)/_layout.tsx` |
+| Timer cleanup (`setInterval` + `clearInterval`), AppState listener | `app/(auth)/otp.tsx` (resend countdown), `features/flights/usePriceAlertWatcher.ts` |
 | Loading / error / empty pattern | `components/StateViews.tsx` + every list screen |
 | TypeScript types, path alias `@/` | `features/*/types.ts`, `tsconfig.json` |
 | Theme, dark mode, `useColorScheme` | `constants/theme.ts`, `hooks/useTheme.ts`, app.json `userInterfaceStyle` |
@@ -82,7 +88,8 @@ __tests__/  .maestro/    unit/component tests, end-to-end flows
 | Custom calendar (quick picks, min/max date) + airport time zone (dayjs tz) | `components/DateField.tsx`, `utils/date.ts` |
 | react-hook-form + zod, `returnKeyType="next"`, amount as text | `checkout.tsx`, `send-money.tsx`, `features/*/schemas.ts` |
 | React Query (`useQuery`, `useInfiniteQuery`, `useMutation`, invalidate, optimistic update) | `features/*/api.ts` (`useCancelBooking` = optimistic) |
-| Zustand (select only what you need, `persist`, promise-based global modals) | `store/*`, `hooks/useAuthorize.ts`, `utils/confirm.ts` |
+| Zustand (select only what you need, `persist`, promise-based global modals) | `store/*` (`recentSearches`, `tripBudgets`, `priceAlerts` are persisted), `hooks/useAuthorize.ts`, `utils/confirm.ts` |
+| Business rules as pure functions, unit tested without React | `features/flights/seats.ts`, `summarizeBudget` in `store/tripBudgets.ts`, `applyPrice` in `store/priceAlerts.ts` |
 | Offline: persisted cache + NetInfo banner | `services/queryClient.ts`, `components/OfflineBanner.tsx` |
 | axios instance, token header, 401 → refresh once → retry → logout | `services/api.ts` |
 | Money in poisha, `Intl.NumberFormat`, server-side price, idempotency key | `utils/money.ts`, `POST /quotes`, `utils/idempotency.ts`, `services/mock/server.ts` |
@@ -92,9 +99,9 @@ __tests__/  .maestro/    unit/component tests, end-to-end flows
 | Camera QR scan, QR code, PDF + share, notifications, maps + location, i18n, haptics, calendar | `scan.tsx`, `receive.tsx`, `ticket.ts`, `features/notifications/*`, `hotel/[id].tsx`, `services/i18n.ts`, `Button.tsx`, `ticket.ts` |
 | Reanimated, gesture-handler (swipe), bottom sheet, Lottie, SVG, gradient, skeleton | `Button.tsx`, `BookingCard.tsx`, `FlightFilterSheet.tsx`, `SuccessAnimation.tsx`, `Logo.tsx`, `PhotoHero.tsx`, `Skeleton.tsx` |
 | Platform differences: shadow, BackHandler, `Platform.OS`, `.web.tsx` files | `constants/theme.ts`, `hooks/useConfirmLeave.ts`, `login.tsx`, `components/*.web.tsx` |
-| Performance: `React.memo` rows, stable `renderItem`, FlashList | `FlightCard.tsx`, `flights/index.tsx` |
+| Performance: `React.memo` rows, stable `renderItem`, FlashList | `FlightCard.tsx`, `flights/index.tsx`, `Seat` in `seats/[id].tsx` |
 | Sentry, error boundary | `services/sentry.ts`, `components/ScreenErrorBoundary.tsx` (`export function ErrorBoundary` in routes) |
-| Tests: jest-expo, Testing Library, API mock, Maestro | `__tests__/`, `.maestro/` |
+| Tests: jest-expo, Testing Library, API mock, Maestro, CI | `__tests__/`, `.maestro/`, `.github/workflows/ci.yml` |
 | eas.json (3 profiles), app.json plugins/permissions, env, splash | `eas.json`, `app.json`, `.env.example`, `app/_layout.tsx` |
 
 ## Key flows
@@ -106,10 +113,23 @@ __tests__/  .maestro/    unit/component tests, end-to-end flows
 once and retries the same request. If many requests get a 401 at once, they all wait for **one** refresh.
 Try it from Profile > Developer > "Expire access token".
 
-**Booking + payment.** Detail → `/checkout?kind&itemId&quantity`. The price comes from `POST /quotes` (the app never
+**Booking + payment.** Detail → (flights: `/seats/[id]`) → `/checkout?kind&itemId&quantity&seats`. The price comes from `POST /quotes` (the app never
 sends an amount). On Pay: for wallet payments, Face ID/PIN first, then `POST /bookings` with an
 `Idempotency-Key`. For bKash/card, `/payment/[id]` opens a WebView; when the gateway returns, the app asks the
 server for the status (every 3s while pending). On success: `router.dismissAll()` + `replace('/bookings')`.
+
+**Seat selection.** `GET /flights/:id/seats` returns the cabin layout and the taken seats (always fetched fresh).
+The app picks one seat per passenger, and when it is full the oldest pick is swapped out. Checkout sends the seat ids with the quote,
+and the server checks them again (they must exist, be free, and match the passenger count) and adds the front-row fee.
+A booked seat becomes taken for everyone else.
+
+**Price alerts.** The bell on the results screen saves a target fare for that route and date (`store/priceAlerts.ts`).
+`usePriceAlertWatcher` checks the cheapest fare when the app starts, when it comes back to the foreground and every minute.
+The first time the fare reaches the target it shows a toast and a local notification (not on web). Try it from
+Profile > Developer > "Make fares 30% cheaper".
+
+**Trip budget.** Booking details → Trip budget. The booking price counts as the first expense, and the rest are logged by
+category. `summarizeBudget` works out spent, left and the status: warn from 80%, over above 100%. It is stored on the device only.
 
 **Send money.** The amount stays a string in the form and becomes integer poisha with `parseAmountToPoisha` on submit.
 Face ID/PIN → `POST /wallet/transfer` (idempotent) → `invalidateQueries(['wallet'])` → balance refreshes.
@@ -124,6 +144,8 @@ Wallet data is not persisted (money data is never written to disk and must alway
 - A real payment gateway SDK and server-side IPN: `features/payments/gateway.ts` simulates them.
 - Server-side PIN verification: here the PIN is a salted SHA-256 hash on the device.
 - Remote push: run `eas init` and set `extra.eas.projectId`.
+- Server-side price alerts: here the app checks fares only while it is open. A real backend would check and send a push.
+- Synced trip budgets: budgets and expenses are stored on the device and are not backed up to a server.
 
 ## Contributing
 
