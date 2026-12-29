@@ -1,5 +1,7 @@
 # Voyago: travel booking + e-wallet (Expo practice project)
 
+[![CI](https://github.com/robin10254/rn-voyago/actions/workflows/ci.yml/badge.svg)](https://github.com/robin10254/rn-voyago/actions/workflows/ci.yml)
+
 A React Native / Expo app that turns **every topic** of an "Expo and React Native cheat sheet" into a real feature:
 flight, hotel and holiday-package booking, plus a mobile wallet (send, receive, scan to pay).
 The table below maps each topic to the file that implements it. The code is commented for learning.
@@ -125,7 +127,7 @@ Wallet data is not persisted (money data is never written to disk and must alway
 
 ## Contributing
 
-`main` is always releasable. Work on a branch and open a pull request:
+`main` is always releasable. Work on a branch and open a pull request. GitHub Actions ([ci.yml](.github/workflows/ci.yml)) runs the typecheck and tests on every PR:
 
 ```bash
 git checkout main && git pull
