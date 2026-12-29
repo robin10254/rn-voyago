@@ -4,7 +4,7 @@ import { api } from '@/services/api';
 import { queryKeys } from '@/services/queryKeys';
 import type { Page } from '@/services/types';
 
-import type { Airport, Flight, FlightSearchParams } from './types';
+import type { Airport, Flight, FlightSearchParams, SeatMap } from './types';
 
 export const flightsApi = {
   searchAirports: (q: string, signal?: AbortSignal) =>
@@ -25,6 +25,7 @@ export const flightsApi = {
       })
       .then((r) => r.data),
   get: (id: string) => api.get<Flight>(`/flights/${encodeURIComponent(id)}`).then((r) => r.data),
+  seats: (id: string) => api.get<SeatMap>(`/flights/${encodeURIComponent(id)}/seats`).then((r) => r.data),
 };
 
 /** `q` should already be debounced by the caller. */
@@ -50,4 +51,9 @@ export function useFlightSearch(params: FlightSearchParams) {
 
 export function useFlight(id: string) {
   return useQuery({ queryKey: queryKeys.flight(id), queryFn: () => flightsApi.get(id), enabled: !!id });
+}
+
+/** Seats sell out fast: always ask the server again (no cache time) when the screen opens. */
+export function useSeatMap(flightId: string) {
+  return useQuery({ queryKey: queryKeys.seats(flightId), queryFn: () => flightsApi.seats(flightId), enabled: !!flightId, staleTime: 0 });
 }

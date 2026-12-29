@@ -10,6 +10,7 @@ export const queryKeys = {
   airports: (q: string) => ['airports', q] as const,
   flights: (params: FlightSearchParams) => ['flights', params] as const,
   flight: (id: string) => ['flight', id] as const,
+  seats: (flightId: string) => ['flight', flightId, 'seats'] as const,
   hotels: (city: string) => ['hotels', city] as const,
   hotel: (id: string) => ['hotel', id] as const,
   packages: ['packages'] as const,

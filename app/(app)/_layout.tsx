@@ -36,6 +36,7 @@ export default function AppLayout() {
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="flights/index" options={{ title: '' }} />
         <Stack.Screen name="flight/[id]" options={{ title: '' }} />
+        <Stack.Screen name="seats/[id]" options={{ title: t('flights.chooseSeats') }} />
         <Stack.Screen name="hotels/index" options={{ title: t('home.hotels') }} />
         <Stack.Screen name="hotel/[id]" options={{ title: '' }} />
         <Stack.Screen name="package/[id]" options={{ title: '' }} />

@@ -23,7 +23,7 @@ import type {
   PaymentStatus,
   Quote,
 } from '@/features/bookings/types';
-import type { Airport, Flight, FlightSort } from '@/features/flights/types';
+import type { Airport, Flight, FlightSort, SeatMap } from '@/features/flights/types';
 import type { Payment } from '@/features/payments/types';
 import type { Transaction, TransactionType } from '@/features/wallet/types';
 import type { Page } from '@/services/types';
@@ -69,6 +69,8 @@ type Db = {
   payments: Record<string, StoredPayment>;
   idempotency: Record<string, { fingerprint: string; response: MockResponse }>;
   devices: Record<string, string[]>;
+  /** Seats sold through the app, by flight id (added later: may be missing in an old saved db). */
+  seats?: Record<string, string[]>;
 };
 
 // ---------------------------------------------------------------------------
@@ -81,6 +83,8 @@ const DEMO_OTP = '123456';
 const PAGE_SIZE = 10;
 const CONVENIENCE_FEE: Poisha = 20000; // 200 tk
 const TAX_PERCENT: Record<BookingKind, number> = { flight: 15, hotel: 10, package: 5 };
+const FRONT_ROWS = 3;
+const FRONT_SEAT_FEE: Poisha = 50000; // 500 tk per extra-legroom seat
 
 // ---------------------------------------------------------------------------
 // Persistence
@@ -196,6 +200,55 @@ function generateFlights(fromCode: string, toCode: string, date: string): Flight
       airlineWebsite: al.website,
     };
   });
+}
+
+/**
+ * Seat map: the layout depends on the plane (domestic = small 2-2 cabin,
+ * international = 3-3). Exactly `seatsLeft` seats are free (seeded, so the
+ * same flight always shows the same map), minus seats already sold in the app.
+ */
+function seatMap(d: Db, f: Flight): SeatMap {
+  const domestic = f.from.country === 'Bangladesh' && f.to.country === 'Bangladesh';
+  const columns = domestic ? ['A', 'B', null, 'C', 'D'] : ['A', 'B', 'C', null, 'D', 'E', 'F'];
+  const rows = domestic ? 18 : 30;
+  const all: string[] = [];
+  for (let r = 1; r <= rows; r++) for (const col of columns) if (col) all.push(`${r}${col}`);
+
+  // Fisher-Yates shuffle with the seeded random, then the first N are free
+  const rand = seededRandom(`${f.id}-seats`);
+  const shuffled = [...all];
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  const free = new Set(shuffled.slice(0, f.seatsLeft));
+  const sold = new Set(d.seats?.[f.id] ?? []);
+  return {
+    flightId: f.id,
+    columns,
+    rows,
+    taken: all.filter((s) => !free.has(s) || sold.has(s)),
+    frontRows: FRONT_ROWS,
+    frontFee: FRONT_SEAT_FEE,
+  };
+}
+
+/** Server-side seat check: right count, real seats, not taken, no duplicates. Returns the extra fee. */
+function priceSeats(d: Db, f: Flight, seats: string[], qty: number): Poisha {
+  if (seats.length !== qty) throw new HttpError(400, `Pick ${qty} seat(s)`);
+  if (new Set(seats).size !== seats.length) throw new HttpError(400, 'The same seat was picked twice');
+  const map = seatMap(d, f);
+  const taken = new Set(map.taken);
+  let fee: Poisha = 0;
+  for (const s of seats) {
+    const m = /^(\d+)([A-Z])$/.exec(s);
+    if (!m || Number(m[1]) < 1 || Number(m[1]) > map.rows || !map.columns.includes(m[2])) {
+      throw new HttpError(400, `Seat ${s} does not exist`);
+    }
+    if (taken.has(s)) throw new HttpError(409, `Seat ${s} was just taken. Please pick another.`, 'SEAT_TAKEN');
+    if (Number(m[1]) <= map.frontRows) fee += map.frontFee;
+  }
+  return fee;
 }
 
 function findFlight(flightId: string): Flight {
@@ -388,6 +441,7 @@ route('GET', '/flights', ({ req }) => {
 });
 
 route('GET', '/flights/:id', ({ params }) => findFlight(params.id));
+route('GET', '/flights/:id/seats', ({ params, d }) => seatMap(d, findFlight(params.id)));
 
 route('GET', '/hotels', ({ req }) => {
   const city = String(req.query.city ?? '').trim().toLowerCase();
@@ -409,16 +463,21 @@ route('GET', '/packages/:id', ({ params }) => {
 
 // ---- Quotes & bookings -----------------------------------------------------
 route('POST', '/quotes', ({ req, d, userId }) => {
-  const { kind, itemId, quantity } = req.body as CreateQuoteRequest;
+  const { kind, itemId, quantity, seats } = req.body as CreateQuoteRequest;
   const qty = Math.min(9, Math.max(1, Math.floor(Number(quantity) || 1)));
   let unit: Poisha;
   let title: string;
   let subtitle: string;
+  let seatFee: Poisha = 0;
   if (kind === 'flight') {
     const f = findFlight(itemId);
     unit = f.price;
     title = `${f.from.city} → ${f.to.city}`;
     subtitle = `${f.airline} · ${f.flightNumber} · ${qty} passenger(s)`;
+    if (seats?.length) {
+      seatFee = priceSeats(d, f, seats, qty);
+      subtitle += ` · Seat ${seats.join(', ')}`;
+    }
   } else if (kind === 'hotel') {
     const h = HOTELS.find((x) => x.id === itemId);
     if (!h) throw new HttpError(404, 'Hotel not found');
@@ -438,7 +497,9 @@ route('POST', '/quotes', ({ req, d, userId }) => {
   const tax = percentOf(base, TAX_PERCENT[kind]);
   const quote: Quote & { userId: string } = {
     id: id('qt'), kind, itemId, title, subtitle, quantity: qty,
-    base, tax, fee: CONVENIENCE_FEE, total: base + tax + CONVENIENCE_FEE,
+    base, tax, fee: CONVENIENCE_FEE,
+    ...(seats?.length ? { seats, seatFee } : {}),
+    total: base + tax + CONVENIENCE_FEE + seatFee,
     expiresAt: dayjs().add(15, 'minute').toISOString(), userId,
   };
   d.quotes[quote.id] = quote;
@@ -462,6 +523,11 @@ route('POST', '/bookings', ({ req, d, userId }) => {
   let contactPhone = '+8809610000000';
   if (quote.kind === 'flight') {
     const f = findFlight(quote.itemId);
+    // Someone else may have bought the seat after the quote: check again, then hold it
+    if (quote.seats?.length) {
+      priceSeats(d, f, quote.seats, quote.quantity);
+      d.seats = { ...d.seats, [f.id]: [...(d.seats?.[f.id] ?? []), ...quote.seats] };
+    }
     startAt = f.departAt; endAt = f.arriveAt; tz = f.from.tz; location = f.from.name; contactPhone = f.airlinePhone;
   } else if (quote.kind === 'hotel') {
     const h = HOTELS.find((x) => x.id === quote.itemId)!;
@@ -477,7 +543,9 @@ route('POST', '/bookings', ({ req, d, userId }) => {
     id: id('bk'), pnr: pnr(), kind: quote.kind, itemId: quote.itemId,
     title: quote.title, subtitle: quote.subtitle, startAt, endAt, tz, location, contactPhone,
     passenger: { ...passenger, passport: maskId(passenger.passport) },
-    base: quote.base, tax: quote.tax, fee: quote.fee, total: quote.total,
+    base: quote.base, tax: quote.tax, fee: quote.fee,
+    ...(quote.seats ? { seats: quote.seats, seatFee: quote.seatFee } : {}),
+    total: quote.total,
     status: 'awaiting_payment',
     payment: { id: paymentId, method: paymentMethod, status: 'pending', transactionId: null },
     createdAt: new Date().toISOString(),
