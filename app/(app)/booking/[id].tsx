@@ -1,13 +1,14 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Stack, useLocalSearchParams, type ErrorBoundaryProps } from 'expo-router';
+import { router, Stack, useLocalSearchParams, type ErrorBoundaryProps } from 'expo-router';
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Linking, StyleSheet, View } from 'react-native';
+import { Linking, Pressable, StyleSheet, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 import Toast from 'react-native-toast-message';
 
 import { AmountText } from '@/components/AmountText';
 import { AppText } from '@/components/AppText';
+import { BudgetBar } from '@/components/BudgetBar';
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { IconButton } from '@/components/IconButton';
@@ -21,10 +22,12 @@ import { config } from '@/constants/config';
 import { useBooking, useCancelBooking } from '@/features/bookings/api';
 import { addTripToCalendar, copyPnr, shareTicketPdf, shareTripText } from '@/features/bookings/ticket';
 import { useTheme } from '@/hooks/useTheme';
+import { summarizeBudget, useTripBudget } from '@/store/tripBudgets';
 import { confirm } from '@/utils/confirm';
 import { dayjs, formatDateInZone, formatTimeInZone } from '@/utils/date';
 import { getErrorMessage } from '@/utils/errors';
 import { newIdempotencyKey } from '@/utils/idempotency';
+import { formatMoney } from '@/utils/money';
 
 export function ErrorBoundary(props: ErrorBoundaryProps) {
   return <ScreenErrorBoundary {...props} />;
@@ -38,6 +41,7 @@ export default function BookingDetails() {
   const { data: b, isLoading, error, refetch } = useBooking(id);
   const cancel = useCancelBooking();
   const cancelKey = useRef(newIdempotencyKey());
+  const budget = useTripBudget(id);
 
   if (isLoading) return <LoadingView />;
   if (!b) return <ErrorView error={error} onRetry={refetch} />;
@@ -120,10 +124,50 @@ export default function BookingDetails() {
         <Action icon="call" label={t('bookings.contact')} onPress={() => Linking.openURL(`tel:${b.contactPhone || config.supportPhone}`)} />
       </View>
 
+      {b.status === 'confirmed' && (
+        <TripBudgetCard bookingId={b.id} total={b.total} budget={budget} />
+      )}
+
       {canCancel && (
         <Button title={t('bookings.cancel')} variant="danger" icon="close-circle" onPress={confirmCancel} loading={cancel.isPending} />
       )}
     </Screen>
+  );
+}
+
+/** Small summary on the ticket; tap to open the full budget screen. */
+function TripBudgetCard({ bookingId, total, budget }: { bookingId: string; total: number; budget: ReturnType<typeof useTripBudget> }) {
+  const { t } = useTranslation();
+  const { c } = useTheme();
+  const s = summarizeBudget(total, budget);
+  const line =
+    s.remaining === null
+      ? t('budget.summaryNoBudget', { spent: formatMoney(s.spent) })
+      : s.remaining >= 0
+        ? t('budget.summary', { spent: formatMoney(s.spent), left: formatMoney(s.remaining) })
+        : t('budget.summaryOver', { spent: formatMoney(s.spent), over: formatMoney(-s.remaining) });
+  return (
+    <Pressable
+      onPress={() => router.push(`/budget/${bookingId}`)}
+      accessibilityRole="button"
+      accessibilityLabel={`${t('budget.open')}. ${line}`}
+      style={({ pressed }) => pressed && { opacity: 0.7 }}
+      testID="open-budget"
+    >
+      <Card style={styles.gap}>
+        <View style={styles.row}>
+          <Ionicons name="pie-chart" size={20} color={c.primary} />
+          <AppText variant="heading" style={styles.flex}>
+            {t('budget.title')}
+          </AppText>
+          <Ionicons name="chevron-forward" size={18} color={c.textMuted} />
+        </View>
+        <BudgetBar summary={s} budget={budget.budget} c={c} height={8} />
+        <AppText variant="caption" tone={s.status === 'over' ? 'danger' : 'muted'}>
+          {line}
+        </AppText>
+      </Card>
+    </Pressable>
   );
 }
 
