@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View, type DimensionValue } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 
@@ -17,8 +18,9 @@ export function Skeleton({ width = '100%', height = 16, radius = 8 }: { width?: 
 
 export function CardSkeletonList({ count = 4 }: { count?: number }) {
   const { c, radius } = useTheme();
+  const { t } = useTranslation();
   return (
-    <View style={styles.list} accessibilityLabel="Loading">
+    <View style={styles.list} accessibilityLabel={t('common.loading')}>
       {Array.from({ length: count }, (_, i) => (
         <View key={i} style={[styles.card, { backgroundColor: c.card, borderRadius: radius.lg }]}>
           <Skeleton width="40%" />

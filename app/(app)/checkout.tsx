@@ -95,7 +95,7 @@ export default function Checkout() {
         });
         return;
       }
-      void notifyLocal('Booking confirmed', `${res.booking.title} · PNR ${res.booking.pnr}`, `/booking/${res.booking.id}`);
+      void notifyLocal(t('bookings.confirmedTitle'), `${res.booking.title} · PNR ${res.booking.pnr}`, `/booking/${res.booking.id}`);
       // Remove search/details/checkout from history, then open the ticket.
       router.dismissAll();
       router.push({ pathname: '/booking/[id]', params: { id: res.booking.id, justBooked: '1' } });

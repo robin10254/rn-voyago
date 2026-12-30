@@ -16,8 +16,9 @@ import { Button } from './Button';
 
 export function LoadingView() {
   const { c } = useTheme();
+  const { t } = useTranslation();
   return (
-    <View style={styles.center} accessibilityLabel="Loading">
+    <View style={styles.center} accessibilityLabel={t('common.loading')}>
       <ActivityIndicator size="large" color={c.primary} />
     </View>
   );

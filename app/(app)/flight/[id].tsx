@@ -81,9 +81,9 @@ export default function FlightDetails() {
       <Card style={styles.gap}>
         <InfoRow label={t('flights.duration')} value={formatDuration(flight.durationMin)} />
         <InfoRow label={t('flights.maxStops')} value={flight.stops === 0 ? t('flights.nonstop') : t('flights.stops', { count: flight.stops })} />
-        <InfoRow label="Baggage" value={t('flights.baggage', { kg: flight.baggageKg })} />
-        <InfoRow label="Fare" value={flight.refundable ? t('flights.refundable') : t('flights.nonRefundable')} />
-        <InfoRow label="Seats" value={t('flights.seatsLeft', { count: flight.seatsLeft })} />
+        <InfoRow label={t('flights.baggageLabel')} value={t('flights.baggage', { kg: flight.baggageKg })} />
+        <InfoRow label={t('flights.fareLabel')} value={flight.refundable ? t('flights.refundable') : t('flights.nonRefundable')} />
+        <InfoRow label={t('flights.seatsLabel')} value={t('flights.seatsLeft', { count: flight.seatsLeft })} />
       </Card>
 
       <View style={styles.actions}>

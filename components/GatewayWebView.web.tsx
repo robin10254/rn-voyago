@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
 import { paymentReturnUrl } from '@/features/payments/gateway';
@@ -17,15 +18,16 @@ type Props = {
 
 /** react-native-webview doesn't run on web: simulate the gateway page with buttons. */
 export function GatewayWebView({ paymentId, method, amount, onReturn }: Props) {
+  const { t } = useTranslation();
   const ret = (status: string) => onReturn(`${paymentReturnUrl()}?paymentId=${paymentId}&status=${status}`);
   return (
     <View style={styles.wrap}>
       <Card style={styles.card}>
-        <AppText variant="heading">{method === 'bkash' ? 'bKash' : 'Card'} sandbox</AppText>
+        <AppText variant="heading">{t('payment.sandboxTitle', { method: method === 'bkash' ? 'bKash' : t('payment.cardName') })}</AppText>
         <AppText variant="title">{formatMoney(amount)}</AppText>
-        <AppText tone="muted">Web preview of the payment gateway. No real money moves.</AppText>
-        <Button title="Pay now" onPress={() => ret('success')} />
-        <Button title="Simulate failure" variant="ghost" onPress={() => ret('failed')} />
+        <AppText tone="muted">{t('payment.sandboxHint')}</AppText>
+        <Button title={t('payment.sandboxPay')} onPress={() => ret('success')} />
+        <Button title={t('payment.sandboxFail')} variant="ghost" onPress={() => ret('failed')} />
       </Card>
     </View>
   );

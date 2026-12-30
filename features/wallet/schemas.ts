@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { BD_PHONE } from '@/features/auth/schemas';
+import i18n from '@/services/i18n';
 import { parseAmountToPoisha } from '@/utils/money';
 
 /**
@@ -11,14 +12,16 @@ const amountText = (min: number, max: number) =>
   z
     .string()
     .trim()
-    .refine((v) => parseAmountToPoisha(v) !== null, 'Enter a valid amount (max 2 decimals)')
-    .refine((v) => (parseAmountToPoisha(v) ?? 0) >= min * 100, `Minimum is ${min} tk`)
-    .refine((v) => (parseAmountToPoisha(v) ?? 0) <= max * 100, `Maximum is ${max.toLocaleString('en-US')} tk`);
+    .refine((v) => parseAmountToPoisha(v) !== null, { error: () => i18n.t('validation.amount') })
+    .refine((v) => (parseAmountToPoisha(v) ?? 0) >= min * 100, { error: () => i18n.t('validation.amountMin', { min }) })
+    .refine((v) => (parseAmountToPoisha(v) ?? 0) <= max * 100, {
+      error: () => i18n.t('validation.amountMax', { max: max.toLocaleString('en-US') }),
+    });
 
 export const sendMoneySchema = z.object({
-  toPhone: z.string().trim().regex(BD_PHONE, 'Enter a valid phone number'),
+  toPhone: z.string().trim().regex(BD_PHONE, { error: () => i18n.t('validation.phone') }),
   amount: amountText(10, 50_000),
-  note: z.string().max(50, 'Keep the note under 50 characters').optional(),
+  note: z.string().max(50, { error: () => i18n.t('validation.noteLength', { max: 50 }) }).optional(),
 });
 export type SendMoneyForm = z.infer<typeof sendMoneySchema>;
 

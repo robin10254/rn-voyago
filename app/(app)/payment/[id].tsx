@@ -46,7 +46,7 @@ export default function Payment() {
     const { paymentId, status: gatewayStatus } = parseReturnUrl(returnUrl);
     await simulateGatewayIpnIfMock(paymentId ?? id, gatewayStatus);
     setStage('verifying');
-    if (gatewayStatus === 'success') void notifyLocal('Payment received', 'Your booking is being confirmed', '/bookings');
+    if (gatewayStatus === 'success') void notifyLocal(t('payment.received'), t('payment.receivedBody'), '/bookings');
   };
 
   if (stage === 'gateway' && url) {

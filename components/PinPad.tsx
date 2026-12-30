@@ -65,7 +65,7 @@ export function PinPad({ title, subtitle, error, onComplete, leftKey, busy }: Pr
           {subtitle}
         </AppText>
       )}
-      <Animated.View style={[styles.dots, dotsStyle]} accessibilityLabel={`${pin.length} of ${PIN_LENGTH} digits entered`}>
+      <Animated.View style={[styles.dots, dotsStyle]} accessibilityLabel={t('a11y.pinDigits', { count: pin.length, total: PIN_LENGTH })}>
         {Array.from({ length: PIN_LENGTH }, (_, i) => (
           <View
             key={i}

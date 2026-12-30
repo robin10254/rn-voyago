@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { StyleSheet } from 'react-native';
 import MapView, { Marker, PROVIDER_DEFAULT } from 'react-native-maps';
 
@@ -13,6 +14,7 @@ type Props = {
 /** react-native-maps (Apple Maps on iOS, Google Maps on Android). Web: HotelMap.web.tsx */
 export function HotelMap({ latitude, longitude, title, user }: Props) {
   const { radius, scheme } = useTheme();
+  const { t } = useTranslation();
   return (
     <MapView
       provider={PROVIDER_DEFAULT}
@@ -20,7 +22,7 @@ export function HotelMap({ latitude, longitude, title, user }: Props) {
       initialRegion={{ latitude, longitude, latitudeDelta: 0.04, longitudeDelta: 0.04 }}
       showsUserLocation={!!user}
       userInterfaceStyle={scheme}
-      accessibilityLabel={`Map showing ${title}`}
+      accessibilityLabel={t('a11y.map', { name: title })}
     >
       <Marker coordinate={{ latitude, longitude }} title={title} />
     </MapView>
