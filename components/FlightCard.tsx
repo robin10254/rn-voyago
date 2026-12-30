@@ -28,7 +28,7 @@ export const FlightCard = memo(function FlightCard({ flight, onPress }: Props) {
     <Pressable
       onPress={() => onPress(flight.id)}
       accessibilityRole="button"
-      accessibilityLabel={`${flight.airline}, ${dep} to ${arr}, ${formatMoney(flight.price)}`}
+      accessibilityLabel={t('a11y.flight', { airline: flight.airline, dep, arr, price: formatMoney(flight.price) })}
       style={({ pressed }) => [
         styles.card,
         { backgroundColor: c.card, borderRadius: radius.lg, borderColor: c.border },

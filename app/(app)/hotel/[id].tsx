@@ -48,7 +48,7 @@ export default function HotelDetails() {
     try {
       const { granted } = await Location.requestForegroundPermissionsAsync();
       if (!granted) {
-        Toast.show({ type: 'error', text1: t('hotels.locationDenied'), text2: 'Settings > Voyago > Location' });
+        Toast.show({ type: 'error', text1: t('hotels.locationDenied'), text2: t('hotels.locationSettings') });
         return;
       }
       const pos = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });

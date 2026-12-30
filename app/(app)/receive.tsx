@@ -33,7 +33,7 @@ export default function Receive() {
         <AppText tone="muted" center>
           {user.phone}
         </AppText>
-        <View style={styles.qr} accessibilityLabel="Your payment QR code">
+        <View style={styles.qr} accessibilityLabel={t('a11y.paymentQr')}>
           <QRCode value={link} size={220} backgroundColor="#fff" color="#000" />
         </View>
         <AppText tone="muted" center>

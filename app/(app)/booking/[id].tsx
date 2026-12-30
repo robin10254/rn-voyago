@@ -97,7 +97,7 @@ export default function BookingDetails() {
             <AppText variant="caption" tone="muted" numberOfLines={2}>{b.location}</AppText>
           </View>
           {/* Boarding QR: the gate scans the PNR. Rendered locally, works offline. */}
-          <View style={styles.qr} accessibilityLabel={`QR code for PNR ${b.pnr}`}>
+          <View style={styles.qr} accessibilityLabel={t('a11y.ticketQr', { pnr: b.pnr })}>
             <QRCode value={`VOYAGO:${b.pnr}:${b.id}`} size={110} backgroundColor="#fff" color="#000" />
           </View>
         </View>

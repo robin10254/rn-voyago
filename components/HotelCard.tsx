@@ -19,7 +19,7 @@ export const HotelCard = memo(function HotelCard({ hotel, onPress }: Props) {
     <Pressable
       onPress={() => onPress(hotel.id)}
       accessibilityRole="button"
-      accessibilityLabel={`${hotel.name}, rating ${hotel.rating}`}
+      accessibilityLabel={t('a11y.hotel', { name: hotel.name, rating: hotel.rating })}
       style={({ pressed }) => [
         styles.card,
         { backgroundColor: c.card, borderRadius: radius.lg },

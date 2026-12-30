@@ -49,7 +49,7 @@ export default function Profile() {
   const toggleBiometric = async (on: boolean) => {
     if (on) {
       if (!(await biometrics.isAvailable())) {
-        Toast.show({ type: 'info', text1: 'Face ID / fingerprint is not set up on this phone' });
+        Toast.show({ type: 'info', text1: t('profile.biometricMissing') });
         return;
       }
       if (!(await biometrics.authenticate(t('profile.biometric')))) return;
@@ -61,7 +61,7 @@ export default function Profile() {
     if (on && !(await requestNotificationPermission())) {
       const open = await confirm({
         title: t('profile.notifications'),
-        message: 'Notifications are off for Voyago in your phone settings.',
+        message: t('profile.notificationsOff'),
         confirmText: t('wallet.openSettings'),
         cancelText: t('common.cancel'),
       });

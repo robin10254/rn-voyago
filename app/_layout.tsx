@@ -79,7 +79,7 @@ function RootLayout() {
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="(auth)" />
         <Stack.Screen name="(app)" />
-        <Stack.Screen name="+not-found" options={{ headerShown: true, title: 'Not found' }} />
+        <Stack.Screen name="+not-found" options={{ headerShown: true, title: i18n.t('errors.notFoundTitle') }} />
       </Stack>
       <ConfirmHost />
       <OfflineBanner />

@@ -56,7 +56,7 @@ export default function TransactionReceipt() {
         icon="share-social"
         variant="ghost"
         onPress={() =>
-          Share.share({ message: `Voyago receipt\n${tx.title}\n${formatMoney(tx.amount)}\nID: ${tx.reference}\n${formatDateTime(tx.createdAt)}` })
+          Share.share({ message: `${t('wallet.receiptText')}\n${tx.title}\n${formatMoney(tx.amount)}\nID: ${tx.reference}\n${formatDateTime(tx.createdAt)}` })
         }
       />
     </Screen>

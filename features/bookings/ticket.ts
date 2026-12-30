@@ -10,6 +10,7 @@ import * as Sharing from 'expo-sharing';
 import { Platform, Share } from 'react-native';
 import Toast from 'react-native-toast-message';
 
+import i18n from '@/services/i18n';
 import { formatDateTime } from '@/utils/date';
 import { formatMoney } from '@/utils/money';
 
@@ -39,30 +40,32 @@ export async function shareTicketPdf(b: Booking) {
   }
   const { uri } = await Print.printToFileAsync({ html });
   if (await Sharing.isAvailableAsync()) {
-    await Sharing.shareAsync(uri, { mimeType: 'application/pdf', UTI: 'com.adobe.pdf', dialogTitle: `Ticket ${b.pnr}` });
+    await Sharing.shareAsync(uri, { mimeType: 'application/pdf', UTI: 'com.adobe.pdf', dialogTitle: i18n.t('bookings.shareDialog', { pnr: b.pnr }) });
   } else {
-    Toast.show({ type: 'info', text1: 'Sharing is not available on this device' });
+    Toast.show({ type: 'info', text1: i18n.t('bookings.shareUnavailable') });
   }
 }
 
 export async function shareTripText(b: Booking) {
-  await Share.share({ message: `My trip: ${b.title} on ${formatDateTime(b.startAt)} (PNR ${b.pnr}) - booked with Voyago` });
+  await Share.share({
+    message: i18n.t('bookings.shareText', { title: b.title, date: formatDateTime(b.startAt), pnr: b.pnr }),
+  });
 }
 
 export async function copyPnr(b: Booking) {
   await Clipboard.setStringAsync(b.pnr);
-  Toast.show({ type: 'success', text1: 'PNR copied', text2: b.pnr });
+  Toast.show({ type: 'success', text1: i18n.t('bookings.pnrCopied'), text2: b.pnr });
 }
 
 /** Returns true when the event was added. */
 export async function addTripToCalendar(b: Booking): Promise<boolean> {
   if (Platform.OS === 'web') {
-    Toast.show({ type: 'info', text1: 'Calendar is available on iOS and Android' });
+    Toast.show({ type: 'info', text1: i18n.t('bookings.calendarWeb') });
     return false;
   }
   const { granted } = await Calendar.requestCalendarPermissions(true);
   if (!granted) {
-    Toast.show({ type: 'error', text1: 'Calendar permission denied', text2: 'You can allow it in Settings.' });
+    Toast.show({ type: 'error', text1: i18n.t('bookings.calendarDenied'), text2: i18n.t('bookings.calendarDeniedHint') });
     return false;
   }
   // iOS has a default calendar; on Android pick a writable one (prefer primary).
@@ -75,7 +78,7 @@ export async function addTripToCalendar(b: Booking): Promise<boolean> {
     calendar = writable.find((c) => c.isPrimary) ?? writable[0];
   }
   if (!calendar) {
-    Toast.show({ type: 'error', text1: 'No calendar found on this phone' });
+    Toast.show({ type: 'error', text1: i18n.t('bookings.calendarNone') });
     return false;
   }
   await calendar.createEvent({
@@ -83,10 +86,10 @@ export async function addTripToCalendar(b: Booking): Promise<boolean> {
     startDate: new Date(b.startAt),
     endDate: new Date(b.endAt),
     location: b.location,
-    notes: `${b.subtitle}\nBooked with Voyago`,
+    notes: `${b.subtitle}\n${i18n.t('bookings.calendarNote')}`,
     timeZone: b.tz,
     alarms: [{ relativeOffset: -180 }], // 3 hours before
   });
-  Toast.show({ type: 'success', text1: 'Added to your calendar' });
+  Toast.show({ type: 'success', text1: i18n.t('bookings.calendarAdded') });
   return true;
 }

@@ -43,7 +43,7 @@ export const BookingCard = memo(function BookingCard({ booking, onPress, onShare
       <Pressable
         onPress={() => onPress(booking.id)}
         accessibilityRole="button"
-        accessibilityHint="Opens the ticket"
+        accessibilityHint={t('a11y.opensTicket')}
         style={({ pressed }) => [
           styles.card,
           { backgroundColor: c.card, borderRadius: radius.lg, borderColor: c.border },
